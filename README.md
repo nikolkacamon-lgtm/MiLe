@@ -18,9 +18,6 @@ macOS terminal music player built with **Python 3.11+**, **Textual**, **mpv (`li
 
 Double-click **`Melody TUI.command`** on your Desktop or run directly:
 
-```zsh
-/Users/lovelove/Desktop/MelodyTUI/.venv/bin/python /Users/lovelove/Desktop/MelodyTUI/app.py
-```
 
 ## Keybindings
 
