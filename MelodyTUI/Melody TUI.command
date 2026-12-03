@@ -1,7 +1,7 @@
 #!/bin/zsh
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-APP_DIR="/Users/lovelove/Desktop/MelodyTUI"
+APP_DIR="/Users/[ENTER NAME]/Desktop/MelodyTUI"
 cd "$APP_DIR" || {
   echo "Directory not found: $APP_DIR"
   read -k 1 "?Press any key to exit..."
