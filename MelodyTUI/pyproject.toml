@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "melody-tui"
+version = "0.1.0"
+description = "Консольный музыкальный плеер (TUI) для macOS на Python 3.11+, Textual и mpv"
+requires-python = ">=3.11"
+dependencies = [
+    "textual>=0.85.0",
+    "python-mpv>=1.0.7",
+    "mutagen>=1.47.0",
+    "pillow>=10.0.0",
+]
+
+[project.scripts]
+melody-tui = "app:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
