@@ -15,6 +15,7 @@ import math
 import os
 import shutil
 import subprocess
+import sys
 from collections import OrderedDict
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -49,11 +50,20 @@ class TerminalProtocol(str, Enum):
 
 
 def _find_chafa_binary() -> str | None:
-    """Locates chafa on PATH or standard Homebrew directories (important when launched from Finder)."""
+    """Locates chafa on PATH or in standard install dirs (Homebrew on macOS, scoop/winget on Windows)."""
     found = shutil.which("chafa")
     if found:
         return found
-    for candidate in ("/opt/homebrew/bin/chafa", "/usr/local/bin/chafa"):
+
+    candidates: list[str] = ["/opt/homebrew/bin/chafa", "/usr/local/bin/chafa"]
+    if sys.platform == "win32":
+        home = os.path.expanduser("~")
+        local_app = os.environ.get("LOCALAPPDATA", "")
+        candidates = [
+            os.path.join(home, "scoop", "shims", "chafa.exe"),
+            os.path.join(local_app, "Microsoft", "WinGet", "Links", "chafa.exe"),
+        ]
+    for candidate in candidates:
         if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
             return candidate
     return None
@@ -73,11 +83,17 @@ def detect_terminal_protocol(
     preferred: str = "auto",
     environ: Mapping[str, str] | None = None,
 ) -> TerminalProtocol:
-    """Auto-detects the best cover rendering protocol from macOS environment variables."""
+    """Auto-detects the best cover rendering protocol from terminal environment variables."""
     env = environ if environ is not None else os.environ
     pref = preferred.strip().lower()
 
-    if pref in ("ascii", "kitty", "iterm2", "halfblock"):
+    if pref in ("kitty", "iterm2"):
+        # Windows Terminal supports neither the kitty nor the iTerm2 image protocol:
+        # fall back to half-block rendering instead of printing garbage escape codes.
+        if env.get("WT_SESSION") and env.get("TERM_PROGRAM", "").strip().lower() != "wezterm":
+            return TerminalProtocol.HALFBLOCK
+        return TerminalProtocol(pref)
+    if pref in ("ascii", "halfblock"):
         return TerminalProtocol(pref)
     if pref == "chafa":
         return TerminalProtocol.CHAFA if _find_chafa_binary() else TerminalProtocol.HALFBLOCK

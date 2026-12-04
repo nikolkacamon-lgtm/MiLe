@@ -2292,12 +2292,31 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help="Cover art / 3D disc rendering backend",
     )
+    parser.add_argument(
+        "--doctor",
+        action="store_true",
+        help="Check that libmpv, yt-dlp, ffmpeg and Python packages are available, then exit",
+    )
+    parser.add_argument(
+        "--version",
+        action="store_true",
+        help="Print the version and exit",
+    )
     return parser.parse_args(argv)
 
 
 def main() -> None:
     """CLI entry point."""
     args = parse_args()
+    if args.version:
+        from _version import __version__
+
+        print(f"Melody TUI {__version__}")
+        return
+    if args.doctor:
+        from doctor import run_doctor
+
+        raise SystemExit(run_doctor())
     backend = CoverBackend(args.cover_backend) if args.cover_backend else None
     app = MusicPlayerApp(
         music_dir_override=args.dir,

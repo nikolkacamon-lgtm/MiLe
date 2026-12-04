@@ -11,6 +11,11 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
+import os
+
+# Tests must not need a sound card (CI runners have none) and must not play audio aloud.
+os.environ.setdefault("MELODY_TUI_AO", "null")
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -52,7 +57,12 @@ class IntegrationTests(unittest.TestCase):
         self.assertIsNotNone(res_half.renderable)
         self.assertIn("▀", res_half.renderable.plain)  # type: ignore[union-attr]
 
-        kitty_renderer = CoverRenderer(preferred_backend="kitty")
+        with patch.dict("os.environ"):
+            # A developer running the tests inside Windows Terminal must not change the result.
+            import os
+
+            os.environ.pop("WT_SESSION", None)
+            kitty_renderer = CoverRenderer(preferred_backend="kitty")
         res_kitty = kitty_renderer.render(png, box_width=16, box_height=8, region_x=2, region_y=3)
         self.assertEqual(res_kitty.protocol, TerminalProtocol.KITTY)
         self.assertIsNotNone(res_kitty.escape_sequence)
@@ -143,7 +153,11 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(lyrics.active_index(1.5), 1)
 
     def test_real_libmpv_audio_engine(self) -> None:
+        import audio_engine
         from audio_engine import AudioEngine
+
+        if audio_engine._mpv is None:  # noqa: SLF001
+            self.skipTest(f"libmpv is not available: {audio_engine._MPV_IMPORT_ERROR}")  # noqa: SLF001
 
         with tempfile.TemporaryDirectory() as tmp:
             wav_path = Path(tmp) / "tone.wav"
@@ -162,6 +176,12 @@ class IntegrationTests(unittest.TestCase):
 
 
 class TextualAppPilotTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        import audio_engine
+
+        if audio_engine._mpv is None:  # noqa: SLF001
+            self.skipTest(f"libmpv is not available: {audio_engine._MPV_IMPORT_ERROR}")  # noqa: SLF001
+
     async def test_headless_app_navigation_and_modals(self) -> None:
         from PIL import Image
 

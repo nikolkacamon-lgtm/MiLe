@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "melody-tui"
+dynamic = ["version"]
+description = "Terminal music player (TUI) for Windows and macOS: 3D cover disc, synced lyrics, online search. Python 3.11+, Textual and mpv"
+readme = "README.md"
+requires-python = ">=3.11"
+keywords = ["music-player", "tui", "terminal", "textual", "mpv", "lyrics", "windows", "macos"]
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Sound/Audio :: Players",
+]
+dependencies = [
+    "textual>=0.85.0",
+    "python-mpv>=1.0.7",
+    "mutagen>=1.47.0",
+    "pillow>=10.0.0",
+]
+
+[project.scripts]
+melody-tui = "app:main"
+
+[tool.setuptools]
+py-modules = ["app", "audio_engine", "config", "cover_renderer", "doctor", "library", "lyrics", "metadata", "online", "_version"]
+
+[tool.setuptools.dynamic]
+version = { attr = "_version.__version__" }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
