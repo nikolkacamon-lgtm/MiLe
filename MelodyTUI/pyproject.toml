@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "melody-tui"
 version = "0.1.0"
-description = "Консольный музыкальный плеер (TUI) для macOS на Python 3.11+, Textual и mpv"
+description = "console music player (TUI) for macOS on Python 3.11+, Textual and mpv"
 requires-python = ">=3.11"
 dependencies = [
     "textual>=0.85.0",
