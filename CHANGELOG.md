@@ -14,6 +14,8 @@
 - `.gitignore`, `.gitattributes` (correct line endings for `.bat` and `.command`).
 
 ### Changed
+- `MELODY_TUI_AO` environment variable to force the mpv audio output (e.g. `null` without a sound card); tests use it so they pass on CI runners that have no audio device.
+- App-level UI tests are skipped when libmpv is not installed instead of failing.
 - `kitty` / `iterm2` cover modes automatically fall back to `halfblock` in Windows Terminal, which supports neither protocol.
 - yt-dlp output is decoded as UTF-8 (fixes Cyrillic and other non-ASCII titles on Windows).
 - Stream User-Agent now matches the host platform.

@@ -99,6 +99,8 @@ python app.py [options]
   --version               print the version and exit
 ```
 
+Optional environment variable: `MELODY_TUI_AO` forces the mpv audio output (for example `MELODY_TUI_AO=null` on a machine without a sound card, such as a server or CI runner).
+
 Run `python app.py --doctor` any time something does not work: it checks Python, packages, libmpv, yt-dlp, ffmpeg, chafa and your music folder, and prints a fix for each problem.
 
 ## Keybindings

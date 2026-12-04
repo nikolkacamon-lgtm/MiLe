@@ -78,6 +78,46 @@ class DoctorTests(unittest.TestCase):
         self.assertRegex(__version__, r"^\d+\.\d+\.\d+")
 
 
+class AudioOutputOverrideTests(unittest.TestCase):
+    def test_ao_override_is_passed_to_mpv(self) -> None:
+        import audio_engine
+
+        captured: dict[str, object] = {}
+
+        class FakeMPV:
+            def __init__(self, **kwargs: object) -> None:
+                captured.update(kwargs)
+
+            def event_callback(self, *_args: object, **_kwargs: object):  # noqa: ANN202
+                return lambda func: func
+
+            def __setattr__(self, name: str, value: object) -> None:
+                object.__setattr__(self, name, value)
+
+        fake_module = type("FakeMpvModule", (), {"MPV": FakeMPV})
+        with patch.object(audio_engine, "_mpv", fake_module), patch.dict("os.environ", {"MELODY_TUI_AO": "null"}):
+            audio_engine.AudioEngine()
+        self.assertEqual(captured.get("ao"), "null")
+
+    def test_no_ao_override_by_default(self) -> None:
+        import audio_engine
+
+        captured: dict[str, object] = {}
+
+        class FakeMPV:
+            def __init__(self, **kwargs: object) -> None:
+                captured.update(kwargs)
+
+            def event_callback(self, *_args: object, **_kwargs: object):  # noqa: ANN202
+                return lambda func: func
+
+        fake_module = type("FakeMpvModule", (), {"MPV": FakeMPV})
+        env = {k: v for k, v in __import__("os").environ.items() if k != "MELODY_TUI_AO"}
+        with patch.object(audio_engine, "_mpv", fake_module), patch.dict("os.environ", env, clear=True):
+            audio_engine.AudioEngine()
+        self.assertNotIn("ao", captured)
+
+
 class ArgParseTests(unittest.TestCase):
     def test_version_and_doctor_flags_registered(self) -> None:
         try:

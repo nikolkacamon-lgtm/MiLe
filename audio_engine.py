@@ -184,6 +184,13 @@ class AudioEngine:
         self._last_mpv_error: str | None = None
         self._shutting_down: bool = False
 
+        # Optional audio output override, e.g. MELODY_TUI_AO=null for headless machines
+        # and CI runners without a sound card (mpv would otherwise fail to open the device).
+        mpv_extra: dict[str, Any] = {}
+        ao_override = os.environ.get("MELODY_TUI_AO", "").strip()
+        if ao_override:
+            mpv_extra["ao"] = ao_override
+
         try:
             self._player = _mpv.MPV(
                 vid="no",
@@ -208,6 +215,7 @@ class AudioEngine:
                 gapless_audio="weak",
                 volume_max=100,
                 replaygain="no",
+                **mpv_extra,
             )
         except Exception as exc:
             raise AudioEngineError(f"Failed to start libmpv: {exc}") from exc

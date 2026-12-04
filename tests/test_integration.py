@@ -11,6 +11,11 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
+import os
+
+# Tests must not need a sound card (CI runners have none) and must not play audio aloud.
+os.environ.setdefault("MELODY_TUI_AO", "null")
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -171,6 +176,12 @@ class IntegrationTests(unittest.TestCase):
 
 
 class TextualAppPilotTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        import audio_engine
+
+        if audio_engine._mpv is None:  # noqa: SLF001
+            self.skipTest(f"libmpv is not available: {audio_engine._MPV_IMPORT_ERROR}")  # noqa: SLF001
+
     async def test_headless_app_navigation_and_modals(self) -> None:
         from PIL import Image
 
