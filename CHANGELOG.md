@@ -1,0 +1,23 @@
+# Changelog
+
+## 1.0.0 - Windows support and cross-platform release
+
+### Added
+- Full Windows 10/11 support (Windows Terminal), alongside macOS.
+- `Melody_TUI.bat` and `setup_windows.bat`: Windows launcher and one-step setup (Python, yt-dlp, ffmpeg via winget, virtualenv, dependency install, self-check).
+- `--doctor` flag and `doctor.py`: checks Python, packages, libmpv, yt-dlp, ffmpeg, chafa and the music folder, and prints a fix for each problem.
+- `--version` flag and `_version.py` (single source of the version number).
+- libmpv DLL auto-discovery on Windows (project folder, `mpv/`, `PATH`, scoop, Program Files).
+- Windows lookup paths for `yt-dlp` and `chafa` (scoop shims, WinGet links).
+- GitHub Actions CI on Ubuntu, macOS and Windows (Python 3.11 and 3.12).
+- `tests/test_platform.py`: cross-platform behaviour tests.
+- `.gitignore`, `.gitattributes` (correct line endings for `.bat` and `.command`).
+
+### Changed
+- `kitty` / `iterm2` cover modes automatically fall back to `halfblock` in Windows Terminal, which supports neither protocol.
+- yt-dlp output is decoded as UTF-8 (fixes Cyrillic and other non-ASCII titles on Windows).
+- Stream User-Agent now matches the host platform.
+- `Melody_TUI.command` no longer hardcodes the project path.
+- Integration tests skip automatically without libmpv and no longer depend on the terminal they run in.
+- `pyproject.toml`: platform-neutral metadata, dynamic version, explicit modules.
+- `README.md`: rewritten in English for Windows and macOS.

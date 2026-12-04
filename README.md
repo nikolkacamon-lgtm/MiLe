@@ -1,38 +1,181 @@
-# MiLe
-# Melody TUI — Black Borderless ASCII Player with 3D Disc & Music Streaming
+<h1 align="center">Melody TUI</h1>
 
-macOS terminal music player built with **Python 3.11+**, **Textual**, **mpv (`libmpv`)**, **yt-dlp**, **mutagen**, and **Pillow**.
+<p align="center">
+  A beautiful terminal music player for <b>Windows</b> and <b>macOS</b>:<br>
+  pure-black ASCII interface, rotating 3D cover disc, word-by-word synced lyrics and online music search.
+</p>
+
+<p align="center">
+  <a href="https://github.com/nikolkacamon-lgtm/MiLe/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/nikolkacamon-lgtm/MiLe/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue">
+  <img alt="Windows | macOS" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey">
+  <img alt="Built with Textual" src="https://img.shields.io/badge/built%20with-Textual-5b21b6">
+</p>
+
+---
+
+## Contents
+
+- [Features](#features)
+- [Quick start](#quick-start)
+  - [Windows](#windows)
+  - [macOS](#macos)
+- [Usage](#usage)
+- [Keybindings](#keybindings)
+- [Cover art modes](#cover-art-modes)
+- [Where data is stored](#where-data-is-stored)
+- [Troubleshooting](#troubleshooting)
+- [Development](#development)
 
 ## Features
 
-- **Borderless Pure-Black ASCII UI (`#000000`)**: zero divider lines or component borders on the main stage.
-  - Top-left **`[ = TRACKS ]`** button (or `Tab` / `o` / `/`) opens the unified drawer for **Online**, **Local**, and **Playlists**.
-  - Left side features a **3-axis rotating 3D disc (X, Y, Z)**: high-detail cover artwork fills the disc surface with visible 3D rim thickness when tilted, spinning smoothly while playing and pausing in place when stopped.
-  - Right side displays **centered synced lyrics with word-by-word highlight**: active line stands out larger and brighter in the center, and the exact word being sung lights up smoothly (`80 ms` tick); supports Cyrillic/Russian and international tracks via exact duration-matched lookup (`LRCLIB /api/get` -> `LRCLIB search` -> `NetEase LRC` -> `lyrics.ovh` -> YouTube subtitles), including online fallback for local files.
-  - Bottom bar provides a clickable ASCII seek bar and volume/shuffle/repeat badges.
-- **Automatic Music-Only Search**: automatically selects verified studio tracks (YouTube Music `Songs` primary with smart SoundCloud enrichment when sparse), rejecting non-music YouTube videos, livestreams, channels, and playlists.
-- **Playlists & MP3 Export**: create/switch playlists persisted to `~/.config/tui_music_player/playlists.json`, add tracks (`a`), remove (`d`), reorder (`u`/`j`), or optionally save online tracks to MP3 (`Shift+S`) in `~/Music`.
-- **Audio Engine**: `mpv` configured with `gapless-audio=weak`, automatic HTTP reconnect, polyphase resampler (`audio-resample-filter-size=32`, `cutoff=0.96`), `audio-channels=auto-safe`, and `cache-on-disk=no`.
+- **Borderless pure-black UI.** No dividers, no frames. The `[ = TRACKS ]` button (or `Tab`, `o`, `/`) opens a drawer with **Online**, **Local** and **Playlists**.
+- **3D cover disc.** The album art is mapped onto a disc that rotates on three axes. It spins while the music plays and freezes in place on pause.
+- **Synced lyrics, word by word.** The current line is centered and highlighted, and the exact word being sung lights up. Lyrics are looked up in this order: `.lrc` file next to the track, embedded tags (SYLT/USLT/Vorbis/MP4), `.txt` file, then online (LRCLIB, NetEase, lyrics.ovh, YouTube subtitles). Cyrillic and other scripts work.
+- **Music-only online search.** Finds studio tracks on YouTube Music (with SoundCloud as a supplement) and filters out clips, livestreams, podcasts, channels and playlists. Tracks are streamed straight into memory.
+- **Playlists.** Create, switch, reorder and edit playlists. Save any online track as MP3 with `Shift+S`.
+- **Local library.** MP3, FLAC, M4A/ALAC/AAC, WAV, OGG, Opus and AIFF with a fast tag cache.
+- **Solid audio engine.** libmpv with gapless playback, automatic stream reconnect and a high-quality resampler. The last track, position, volume and modes are restored on the next launch.
+- **Built-in self-check.** `--doctor` tells you exactly what is missing and how to fix it.
 
-## Launch
+### Layout
 
-Double-click **`Melody TUI.command`** on your Desktop or run directly:
+```text
+ [= TRACKS]                    Artist - Track title                      [ ? ]
 
+        .-""""""-.                          previous line
+      .'  3D disc  '.
+     /   spinning    \                  >>  CURRENT LINE, word by word  <<
+     |   cover art   |
+     \               /                      upcoming line
+      '.           .'                       upcoming line
+        '-......-'
+
+ 01:42 [=========>--------------------] 03:36        VOL 80%   SHUF   REPEAT
+```
+
+## Quick start
+
+### Windows
+
+Requires Windows 10 or 11 and **[Windows Terminal](https://aka.ms/terminal)** (preinstalled on Windows 11).
+
+1. **Get the project** (clone the repository or unpack the ZIP), for example into `C:\MelodyTUI`.
+2. **Download libmpv** (the audio library). From the [mpv-player-windows libmpv page](https://sourceforge.net/projects/mpv-player-windows/files/libmpv/) take `mpv-dev-x86_64-*.7z`, extract `libmpv-2.dll` (or `mpv-2.dll`) and put it **next to `app.py`** (or into a `mpv` subfolder).
+3. **Run `setup_windows.bat`.** It installs Python 3.12 (if missing), `yt-dlp` and `ffmpeg` through `winget`, creates a virtual environment, installs the dependencies and runs the self-check.
+4. **Double-click `Melody_TUI.bat`** to play.
+
+> If Python was installed by the script for the first time, close the window and run `setup_windows.bat` once more.
+
+Manual launch from PowerShell:
+
+```powershell
+.venv\Scripts\python.exe app.py
+```
+
+### macOS
+
+Requires [Homebrew](https://brew.sh).
+
+```zsh
+brew install python@3.12 mpv chafa yt-dlp
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python app.py
+```
+
+Or simply double-click `setup_mac.command`, then `Melody_TUI.command`.
+
+## Usage
+
+```text
+python app.py [options]
+
+  --dir PATH              music folder (default: saved setting, or ~/Music)
+  --rescan                rescan tags, ignoring the cache
+  --online                open straight into online search
+  --cover-backend MODE    ascii | auto | halfblock | kitty | iterm2 | chafa
+  --doctor                check that everything needed is installed, then exit
+  --version               print the version and exit
+```
+
+Run `python app.py --doctor` any time something does not work: it checks Python, packages, libmpv, yt-dlp, ffmpeg, chafa and your music folder, and prints a fix for each problem.
 
 ## Keybindings
 
 | Key | Action |
 |---|---|
-| `[= TRACKS]` / `Tab` / `/` | Open track menu (`Online` / `Local` / `Playlists`) |
-| `o` | Open straight into Online search |
-| `a` | Add current or highlighted track to active playlist |
-| `S` (`Shift+S`) | Save online track as MP3 to your music folder |
-| `d` / `u` / `j` *(playlist)* | Remove / move up / move down; `Left`/`Right` switches playlists |
-| `Space` / `p` / click disc | Play / Pause (3D disc spins <-> freezes) |
-| `n` / `b` | Next / Previous track |
-| `<-` / `->` | Seek -5 / +5 sec (`[` / `]`: -15 / +15 sec) |
-| `0`–`9` / click timeline | Jump to track timestamp |
-| `+` (`=`) / `-` / `m` | Volume ±5% / Mute |
-| `s` / `r` | Shuffle / Repeat (`OFF` -> `ALL` -> `ONE`) |
-| `c` | Cycle disc/cover backend (`ascii` / `halfblock` / `kitty` / `iterm2`) |
-| `?` / `q` | Help / Quit |
+| `[= TRACKS]` / `Tab` / `/` | Open the track menu (Online / Local / Playlists) |
+| `o` | Open straight into online search |
+| `a` | Add the current or highlighted track to the active playlist |
+| `Shift+S` | Save an online track as MP3 |
+| `d` / `u` / `j` (in a playlist) | Remove / move up / move down; `Left` / `Right` switch playlists |
+| `Space` / `p` / click the disc | Play / pause |
+| `n` / `b` | Next / previous track |
+| `Left` / `Right` | Seek -5 / +5 s (`[` / `]`: -15 / +15 s) |
+| `0`-`9` / click the seek bar | Jump to a position in the track |
+| `+` (`=`) / `-` / `m` | Volume +/-5% / mute |
+| `s` / `r` | Shuffle / repeat (`OFF` > `ALL` > `ONE`) |
+| `c` | Cycle the cover art mode |
+| `?` / `q` | Help / quit |
+
+## Cover art modes
+
+| Mode | Works in |
+|---|---|
+| `ascii` | everywhere (default) |
+| `halfblock` | everywhere, colored half-blocks |
+| `chafa` | everywhere, needs the optional `chafa` tool |
+| `kitty`, `iterm2` | terminals that support these image protocols (kitty, WezTerm, Ghostty, iTerm2) |
+| `auto` | picks the best mode for your terminal |
+
+**Windows Terminal** supports neither the kitty nor the iTerm2 protocol, so Melody TUI automatically uses `halfblock` there even if you pick one of them. Press `c` to cycle through the modes.
+
+## Where data is stored
+
+A `.config/tui_music_player` folder inside your home directory:
+
+| OS | Path |
+|---|---|
+| Windows | `C:\Users\<name>\.config\tui_music_player\` |
+| macOS | `~/.config/tui_music_player/` |
+
+It holds `config.json` (settings and last track), `library_cache.json` (tag cache) and `playlists.json`. Delete the folder to reset everything.
+
+## Troubleshooting
+
+First run `python app.py --doctor`. Common cases:
+
+| Problem | Solution |
+|---|---|
+| `Failed to load python-mpv / libmpv` | **Windows:** `libmpv-2.dll` is missing next to `app.py` / in `mpv\`, or its bitness differs from Python's (use 64-bit for both). **macOS:** `brew install mpv`. |
+| Online search is empty or says `yt-dlp not found` | Windows: `winget install yt-dlp.yt-dlp`. macOS: `brew install yt-dlp`. Then open a new terminal. |
+| MP3 export fails | Install ffmpeg. Windows: `winget install Gyan.FFmpeg`. macOS: `brew install ffmpeg`. Then open a new terminal. |
+| Garbled characters or broken layout on Windows | Use **Windows Terminal** and start via `Melody_TUI.bat` (it enables UTF-8). The legacy `cmd.exe` window is not supported. |
+| No cover art | Press `c` and choose `halfblock` or `ascii`. |
+| No lyrics found | Put `Song Name.lrc` next to `Song Name.mp3`, or embed lyrics in the file tags. |
+
+## Development
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+Tests run on Linux, macOS and Windows in GitHub Actions (see `.github/workflows/ci.yml`). Tests that need a real libmpv are skipped automatically when it is not installed.
+
+Project layout:
+
+| File | Purpose |
+|---|---|
+| `app.py` | Textual UI and application logic |
+| `audio_engine.py` | libmpv wrapper (playback, seeking, volume, events) |
+| `library.py` | local library scan, tag cache, queue, playlists |
+| `metadata.py` | tags, cover art and embedded lyrics (mutagen) |
+| `lyrics.py` | LRC parsing and time synchronization |
+| `online.py` | YouTube Music / SoundCloud search, online lyrics, MP3 export |
+| `cover_renderer.py` | cover art rendering (ASCII, half-block, chafa, kitty, iTerm2) |
+| `config.py` | settings persistence |
+| `doctor.py` | `--doctor` environment check |

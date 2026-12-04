@@ -1,4 +1,4 @@
-"""mpv / libmpv (python-mpv) audio engine for macOS.
+"""mpv / libmpv (python-mpv) audio engine for macOS and Windows.
 
 Provides automatic Homebrew libmpv.dylib lookup on Apple Silicon (/opt/homebrew) and
 Intel Mac (/usr/local), thread-safe playback snapshots, smooth seeking, volume/mute
@@ -23,7 +23,10 @@ class AudioEngineError(RuntimeError):
 
 
 _DEFAULT_STREAM_UA = (
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    if sys.platform == "win32"
+    else "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 _SIGNED_URL_RE = re.compile(r"(https?://[^\s?/]+/[^\s?]*)\?[^\s]+")
@@ -76,7 +79,55 @@ def _configure_mac_libmpv() -> None:
         ctypes.util.find_library = _patched_find_library
 
 
+def _configure_windows_libmpv() -> None:
+    """Finds libmpv DLL on Windows (project folder, ./mpv, PATH, scoop, Program Files)."""
+    if sys.platform != "win32":
+        return
+
+    names = ("mpv-2.dll", "libmpv-2.dll", "mpv-1.dll", "libmpv-1.dll")
+    here = Path(__file__).resolve().parent
+    dirs: list[Path] = [here, here / "mpv", here / "libmpv"]
+    dirs += [Path(p) for p in os.environ.get("PATH", "").split(os.pathsep) if p]
+    dirs += [
+        Path.home() / "scoop" / "apps" / "mpv" / "current",
+        Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "mpv",
+        Path(os.environ.get("LOCALAPPDATA", "")) / "mpv",
+    ]
+
+    found: Path | None = None
+    for directory in dirs:
+        for name in names:
+            candidate = directory / name
+            try:
+                if candidate.is_file():
+                    found = candidate
+                    break
+            except OSError:
+                continue
+        if found is not None:
+            break
+
+    if found is None:
+        return
+
+    try:
+        os.add_dll_directory(str(found.parent))
+    except (AttributeError, OSError):
+        pass
+    os.environ["PATH"] = f"{found.parent}{os.pathsep}{os.environ.get('PATH', '')}"
+
+    original_find_library = ctypes.util.find_library
+
+    def _patched_find_library(name: str) -> str | None:
+        if "mpv" in name.lower():
+            return str(found)
+        return original_find_library(name)
+
+    ctypes.util.find_library = _patched_find_library
+
+
 _configure_mac_libmpv()
+_configure_windows_libmpv()
 
 try:
     import mpv as _mpv  # type: ignore[import-untyped]
@@ -112,7 +163,13 @@ class AudioEngine:
         if _mpv is None:
             raise AudioEngineError(
                 "Failed to load python-mpv / libmpv. "
-                "Install macOS dependencies: `brew install mpv` and `pip install python-mpv`. "
+                + (
+                    "On Windows put libmpv-2.dll (or mpv-2.dll) next to app.py or into ./mpv, "
+                    "and run `pip install python-mpv`. "
+                    if sys.platform == "win32"
+                    else "Install macOS dependencies: `brew install mpv` and `pip install python-mpv`. "
+                )
+                +
                 f"Reason: {_MPV_IMPORT_ERROR}"
             )
 

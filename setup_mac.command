@@ -51,9 +51,12 @@ echo "-> Installing Python dependencies from requirements.txt..."
 "$APP_DIR/.venv/bin/python" -m pip install --upgrade pip
 "$APP_DIR/.venv/bin/pip" install -r "$APP_DIR/requirements.txt"
 
+echo "-> Checking the environment..."
+"$APP_DIR/.venv/bin/python" "$APP_DIR/app.py" --doctor || true
+
 echo "-> Running tests..."
 "$APP_DIR/.venv/bin/python" -m unittest discover -s "$APP_DIR/tests" -v
 
 echo ""
-echo "Done! You can now launch Melody TUI.command from the Desktop."
+echo "Done! You can now launch Melody_TUI.command (double-click it or drag it to the Dock)."
 read -k 1 "?Press any key to close..."

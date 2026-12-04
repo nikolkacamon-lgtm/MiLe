@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -53,12 +54,24 @@ class OnlineStreamInfo:
     subtitle_url: str = ""
 
 
+_SUBPROCESS_ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+
+
 def find_yt_dlp_binary() -> str | None:
-    """Finds yt-dlp in PATH or standard Homebrew directories (needed when launched from Finder)."""
+    """Finds yt-dlp on PATH or in standard install dirs (Homebrew, scoop/winget on Windows)."""
     found = shutil.which("yt-dlp")
     if found:
         return found
-    for candidate in ("/opt/homebrew/bin/yt-dlp", "/usr/local/bin/yt-dlp"):
+
+    candidates: list[str] = ["/opt/homebrew/bin/yt-dlp", "/usr/local/bin/yt-dlp"]
+    if sys.platform == "win32":
+        home = os.path.expanduser("~")
+        local_app = os.environ.get("LOCALAPPDATA", "")
+        candidates = [
+            os.path.join(home, "scoop", "shims", "yt-dlp.exe"),
+            os.path.join(local_app, "Microsoft", "WinGet", "Links", "yt-dlp.exe"),
+        ]
+    for candidate in candidates:
         if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
             return candidate
     return None
@@ -268,7 +281,7 @@ def _search_via_ytdlp_music_only(query: str, source: str, limit: int) -> list[Tr
         search_expr,
     ]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=20.0, check=False)
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=_SUBPROCESS_ENV, timeout=20.0, check=False)
     except subprocess.TimeoutExpired as exc:
         raise OnlineSearchError("Online search timed out") from exc
     except OSError as exc:
@@ -485,7 +498,7 @@ def _run_ytdlp_stream_extract(
         webpage_url,
     ]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=25.0, check=False)
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=_SUBPROCESS_ENV, timeout=25.0, check=False)
     except subprocess.TimeoutExpired as exc:
         raise OnlineSearchError("Timed out resolving audio stream") from exc
     except OSError as exc:
@@ -974,7 +987,7 @@ def download_online_track(webpage_url: str, target_dir: Path) -> Path:
         out_tpl,
         webpage_url,
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180.0, check=False)
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=_SUBPROCESS_ENV, timeout=180.0, check=False)
     if proc.returncode != 0 or not proc.stdout.strip():
         err = (proc.stderr or "").strip().splitlines()
         raise OnlineSearchError(err[-1] if err else "Failed to save MP3")
