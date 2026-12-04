@@ -41,17 +41,36 @@
 ### Layout
 
 ```text
- [= TRACKS]                    Artist - Track title                      [ ? ]
+ [ = TRACKS ] Deftones – My Own Summer (Shove It) [AAC | 44.1kHz | 152kbps | YTMUSIC | PAUSED] [ ? ]
 
-        .-""""""-.                          previous line
-      .'  3D disc  '.
-     /   spinning    \                  >>  CURRENT LINE, word by word  <<
-     |   cover art   |
-     \               /                      upcoming line
-      '.           .'                       upcoming line
-        '-......-'
+           -----r&w7zzY@@@@@
+        //r7=r=*+&-OzxLrjuxv7rz\\
+      //dQ=ji!i=*+*uxLL0OYzcv7!rr7.\\           Hey, you, big star
+     /++c;i!r-=*...&&&OW..M.d...,+=i+\       Tell me when it's over (Cloud)
+    /+~.**!+!+,.Wk&&p0LxOYm0M&M.:.,,,.\                    ♪
+   //-:;z+~-i++i:.pkdkkQmQOpQQQkpmmk:.~:*~v\\              ♪
+  /-x,,.ir!ii+~-.dmpdWMwp#dM#W&pmQm0L,.!z.0.i\\    Hey, you, big mood
+ /~7.::!i!!!*!r,Wwkdpk#M&&MMWwkdpQOQO;+:;;;;;\\   Guide me to shelter
+@@*=:,:ij!+-+r..pddk&#&&&k0#kkkdpmQwm0*;::----|| 'Cause I'm through when the two
+@=r,:,.cii+!!cd.#pkpdmm&&mkvM&Ow&&Lkp0.d.;;--~-| Hits the six and it's summer (Cloud)
+@@=.:.,i!**:Omp.WkkpwpdQkpwkQzu0&W~kk.m0c~~~i||  (Come) Shove it, shove it, shove it
+@-*,,,,.~!!:wwdW&dpdYQm0QpwpdmOYm&Qr0OO.OOL7.!77@|
+@,,,,,,+r.pW#M&.&pw0OL0..o&M&W#0OpdLm0xizppO.~==@@ [SHOVE] SHOVE IT, SHOVE IT, SHOVE IT
+@,,,,~=*...0dd#M.WwQzL0m7+&- &QuzwkdpOQd~:vOv~-*@|
+||:,:::..=7jjj..0OcoMvmQj+m#kMkdppddkppmOz.=7*@| (The Sun) Shove it, shove it, shove it
+|,,,,--~=~=:,,..LY!YOmQwdp#MWk&WdddddpwQO--,=@       (Aside) Shove it aside
+ ||,,..;-:;,-~~-:,&+xzYxYQ0wppdp#MMM##MMdppwQO.@|  I think God is moving It's tongue
+  \,,,,.-:;:,;-;.d=ccx000Qmmwpdkw&&&WM#ddppppQY//   There's no crowds in the street
+   \\,,..:-:,,,M&.*zQ0mwpQpdpMkWW&M&M#dddppp//       And no sun in my own summer
+    \\-....;,:,Q..-7-px0QQOjj!,,,,,~zwzcz0//           The shade is a tool
+     \.LOmL......:--+;rr+~.........,,;//                A device, a savior
+      \v..Q..Qj.0..uL.Qc0......zw.....//         See, I try and look up to the sky
+       \\....-...r..w..Q..Q..x00....//             But my eyes burn (Cloud)
+         \\.=..........x+.zO..///                (Come) Shove it, shove it, shove it
+           @@@@@....:;-----
 
- 01:42 [=========>--------------------] 03:36        VOL 80%   SHUF   REPEAT
+[||] 01:10 [=============*----------------------------------] 03:34  VOL: 50% | SHF | REP:ALL
+ tab Tracks  o Online  space Play/Pause  a AddPL  shift+s SaveMP3  n Next  b Prev  ← -5s  → +5s
 ```
 
 ## Quick start
