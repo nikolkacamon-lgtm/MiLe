@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "mile"
 dynamic = ["version"]
 description = "Terminal music player (TUI) for Windows and macOS: 3D cover disc, synced lyrics, online search. Python 3.11+, Textual and mpv"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 keywords = ["music-player", "tui", "terminal", "textual", "mpv", "lyrics", "windows", "macos"]
 classifiers = [
