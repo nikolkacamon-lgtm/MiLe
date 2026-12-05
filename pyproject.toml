@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "melody-tui"
+name = "mile"
 dynamic = ["version"]
 description = "Terminal music player (TUI) for Windows and macOS: 3D cover disc, synced lyrics, online search. Python 3.11+, Textual and mpv"
 readme = "README.md"
@@ -25,14 +25,18 @@ dependencies = [
     "pillow>=10.0.0",
 ]
 
-[project.scripts]
-melody-tui = "app:main"
+[project.urls]
+Homepage = "https://github.com/nikolkacamon-lgtm/MiLe"
+Issues = "https://github.com/nikolkacamon-lgtm/MiLe/issues"
 
-[tool.setuptools]
-py-modules = ["app", "audio_engine", "config", "cover_renderer", "doctor", "library", "lyrics", "metadata", "online", "_version"]
+[project.scripts]
+mile = "mile.app:main"
+
+[tool.setuptools.packages.find]
+include = ["mile*"]
 
 [tool.setuptools.dynamic]
-version = { attr = "_version.__version__" }
+version = { attr = "mile._version.__version__" }
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

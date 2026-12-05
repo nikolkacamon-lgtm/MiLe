@@ -37,13 +37,13 @@ from textual.widgets.data_table import RowDoesNotExist
 
 _WidgetT = TypeVar("_WidgetT", bound=Widget)
 
-from audio_engine import AudioEngine, AudioEngineError, PlaybackSnapshot
-from config import CoverBackend, PlayerConfig, RepeatMode, load_config, save_config
-from cover_renderer import CoverRenderer, PreparedCover, TerminalProtocol
-from library import MusicLibrary, PlaybackQueue, PlaylistStore, filter_track_indices
-from lyrics import LyricsData, load_lyrics_for_track
-from metadata import TrackMetadata, extract_cover_bytes, format_seconds
-from online import (
+from .audio_engine import AudioEngine, AudioEngineError, PlaybackSnapshot
+from .config import CoverBackend, PlayerConfig, RepeatMode, load_config, save_config
+from .cover_renderer import CoverRenderer, PreparedCover, TerminalProtocol
+from .library import MusicLibrary, PlaybackQueue, PlaylistStore, filter_track_indices
+from .lyrics import LyricsData, load_lyrics_for_track
+from .metadata import TrackMetadata, extract_cover_bytes, format_seconds
+from .online import (
     OnlineSearchError,
     download_online_track,
     fetch_online_lyrics,
@@ -501,7 +501,7 @@ class CenteredLyricsView(Static):
                 ]
                 if self._has_track
                 else [
-                    "[ MELODY TUI :: BLACK ASCII ]",
+                    "[ MILE :: BLACK ASCII ]",
                     "",
                     "Click [= TRACKS] top-left or press [o]",
                     "to search and stream studio songs without downloading",
@@ -1007,7 +1007,7 @@ class HelpScreen(ModalScreen[None]):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="help-dialog"):
-            yield Static("=== MELODY TUI :: KEYBINDINGS ===", id="help-title")
+            yield Static("=== MILE :: KEYBINDINGS ===", id="help-title")
             yield Static(
                 "  [= TRACKS] / Tab / o  Open track menu (Online / Local / Playlists)\n"
                 "  Space / p / click     Play / Pause (3D disc rotates on X, Y, Z axes)\n"
@@ -1033,7 +1033,7 @@ class HelpScreen(ModalScreen[None]):
 class MusicPlayerApp(App[None]):
     """Borderless pure-black ASCII TUI player with 3D disc, centered lyrics, playlists, and YTM streaming."""
 
-    TITLE = "MELODY TUI [ASCII]"
+    TITLE = "MILE [ASCII]"
 
     CSS = """
     * {
@@ -2269,7 +2269,7 @@ class MusicPlayerApp(App[None]):
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parses CLI arguments for launching the player."""
-    parser = argparse.ArgumentParser(description="Melody TUI — black borderless ASCII player with 3D disc and YTM search")
+    parser = argparse.ArgumentParser(description="MiLe — black borderless ASCII player with 3D disc and YTM search")
     parser.add_argument(
         "--dir",
         type=Path,
@@ -2309,12 +2309,12 @@ def main() -> None:
     """CLI entry point."""
     args = parse_args()
     if args.version:
-        from _version import __version__
+        from ._version import __version__
 
-        print(f"Melody TUI {__version__}")
+        print(f"MiLe {__version__}")
         return
     if args.doctor:
-        from doctor import run_doctor
+        from .doctor import run_doctor
 
         raise SystemExit(run_doctor())
     backend = CoverBackend(args.cover_backend) if args.cover_backend else None

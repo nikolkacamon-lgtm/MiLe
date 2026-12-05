@@ -10,4 +10,4 @@ dist/
 
 # libmpv for Windows is downloaded separately (see README)
 *.dll
-mpv/
+/mpv/

@@ -86,7 +86,8 @@ def _configure_windows_libmpv() -> None:
 
     names = ("mpv-2.dll", "libmpv-2.dll", "mpv-1.dll", "libmpv-1.dll")
     here = Path(__file__).resolve().parent
-    dirs: list[Path] = [here, here / "mpv", here / "libmpv"]
+    root = here.parent  # project root (the folder that contains the mile package)
+    dirs: list[Path] = [root, root / "mpv", root / "libmpv", here, here / "mpv"]
     dirs += [Path(p) for p in os.environ.get("PATH", "").split(os.pathsep) if p]
     dirs += [
         Path.home() / "scoop" / "apps" / "mpv" / "current",
@@ -164,7 +165,7 @@ class AudioEngine:
             raise AudioEngineError(
                 "Failed to load python-mpv / libmpv. "
                 + (
-                    "On Windows put libmpv-2.dll (or mpv-2.dll) next to app.py or into ./mpv, "
+                    "On Windows put libmpv-2.dll (or mpv-2.dll) into the project folder or into ./mpv, "
                     "and run `pip install python-mpv`. "
                     if sys.platform == "win32"
                     else "Install macOS dependencies: `brew install mpv` and `pip install python-mpv`. "
@@ -184,10 +185,10 @@ class AudioEngine:
         self._last_mpv_error: str | None = None
         self._shutting_down: bool = False
 
-        # Optional audio output override, e.g. MELODY_TUI_AO=null for headless machines
+        # Optional audio output override, e.g. MILE_AO=null for headless machines
         # and CI runners without a sound card (mpv would otherwise fail to open the device).
         mpv_extra: dict[str, Any] = {}
-        ao_override = os.environ.get("MELODY_TUI_AO", "").strip()
+        ao_override = os.environ.get("MILE_AO", "").strip()
         if ao_override:
             mpv_extra["ao"] = ao_override
 

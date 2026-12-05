@@ -1,10 +1,10 @@
 #!/bin/zsh
 set -euo pipefail
 
-APP_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$APP_DIR"
 
-echo "=== Installing Melody TUI dependencies ==="
+echo "=== Installing MiLe dependencies ==="
 
 if ! command -v brew >/dev/null 2>&1; then
   if [ -x /opt/homebrew/bin/brew ]; then
@@ -52,11 +52,11 @@ echo "-> Installing Python dependencies from requirements.txt..."
 "$APP_DIR/.venv/bin/pip" install -r "$APP_DIR/requirements.txt"
 
 echo "-> Checking the environment..."
-"$APP_DIR/.venv/bin/python" "$APP_DIR/app.py" --doctor || true
+"$APP_DIR/.venv/bin/python" -m mile --doctor || true
 
 echo "-> Running tests..."
 "$APP_DIR/.venv/bin/python" -m unittest discover -s "$APP_DIR/tests" -v
 
 echo ""
-echo "Done! You can now launch Melody_TUI.command (double-click it or drag it to the Dock)."
+echo "Done! You can now launch scripts/macos/MiLe.command (double-click it)."
 read -k 1 "?Press any key to close..."
