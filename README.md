@@ -10,6 +10,7 @@
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-blue">
   <img alt="Windows | macOS" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey">
   <img alt="Built with Textual" src="https://img.shields.io/badge/built%20with-Textual-5b21b6">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
 </p>
 
 ---
@@ -26,6 +27,7 @@
 - [Where data is stored](#where-data-is-stored)
 - [Troubleshooting](#troubleshooting)
 - [Development](#development)
+- [License](#license)
 
 ## Features
 
@@ -205,3 +207,9 @@ README.md  CHANGELOG.md  pyproject.toml  requirements.txt
 | `cover_renderer.py` | cover art rendering (ASCII, half-block, chafa, kitty, iTerm2) |
 | `config.py` | settings persistence |
 | `doctor.py` | `--doctor` environment check |
+
+## License
+
+MiLe is released under the [MIT License](LICENSE).
+
+MiLe does not include mpv, yt-dlp, ffmpeg or chafa: you install them separately, and each of them has its own license.

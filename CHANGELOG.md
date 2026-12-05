@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 - License
+
+### Added
+- MIT `LICENSE` file, license badge and section in the README, and license metadata in `pyproject.toml`.
+
 ## 1.1.0 - Cleaner repository layout and the MiLe name
 
 ### Changed
