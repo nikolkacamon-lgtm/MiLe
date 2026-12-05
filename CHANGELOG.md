@@ -13,6 +13,9 @@
 - `tests/test_platform.py`: cross-platform behaviour tests.
 - `.gitignore`, `.gitattributes` (correct line endings for `.bat` and `.command`).
 
+### Documentation
+- README: fix for the macOS "do not have appropriate access privileges" error when opening `Melody_TUI.command`, plus Desktop alias tip.
+
 ### Changed
 - `MELODY_TUI_AO` environment variable to force the mpv audio output (e.g. `null` without a sound card); tests use it so they pass on CI runners that have no audio device.
 - App-level UI tests are skipped when libmpv is not installed instead of failing.

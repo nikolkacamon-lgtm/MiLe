@@ -84,7 +84,9 @@ python3.12 -m venv .venv
 .venv/bin/python app.py
 ```
 
-Or simply double-click `setup_mac.command`, then `Melody_TUI.command`.
+Or simply double-click `setup_mac.command`, then `Melody_TUI.command`. If macOS refuses to open them, see [the fix below](#macos-cannot-open-melody_tuicommand).
+
+Keep `Melody_TUI.command` inside the project folder (it finds the player relative to its own location). For a Desktop shortcut, right-click the file in Finder and choose **Make Alias**, then move the alias to the Desktop.
 
 ## Usage
 
@@ -151,11 +153,34 @@ First run `python app.py --doctor`. Common cases:
 | Problem | Solution |
 |---|---|
 | `Failed to load python-mpv / libmpv` | **Windows:** `libmpv-2.dll` is missing next to `app.py` / in `mpv\`, or its bitness differs from Python's (use 64-bit for both). **macOS:** `brew install mpv`. |
+| macOS: **"Cannot run Melody_TUI.command because you do not have appropriate access privileges"** | The file lost its execute permission (this happens when the project comes from a ZIP download or is copied with Finder). In Terminal, inside the project folder, run `chmod +x Melody_TUI.command setup_mac.command`, then double-click again. See [details below](#macos-cannot-open-melody_tuicommand). |
+| macOS: "Melody_TUI.command cannot be opened because it is from an unidentified developer" (or is from the internet) | Right-click the file, choose **Open**, then **Open** again. Or remove the quarantine flag: `xattr -d com.apple.quarantine Melody_TUI.command setup_mac.command`. |
 | Online search is empty or says `yt-dlp not found` | Windows: `winget install yt-dlp.yt-dlp`. macOS: `brew install yt-dlp`. Then open a new terminal. |
 | MP3 export fails | Install ffmpeg. Windows: `winget install Gyan.FFmpeg`. macOS: `brew install ffmpeg`. Then open a new terminal. |
 | Garbled characters or broken layout on Windows | Use **Windows Terminal** and start via `Melody_TUI.bat` (it enables UTF-8). The legacy `cmd.exe` window is not supported. |
 | No cover art | Press `c` and choose `halfblock` or `ascii`. |
 | No lyrics found | Put `Song Name.lrc` next to `Song Name.mp3`, or embed lyrics in the file tags. |
+
+### macOS: cannot open Melody_TUI.command
+
+Double-clicking `Melody_TUI.command` can show *"Cannot run the file because you do not have appropriate access privileges"*. The file simply has no permission to run. Cloning the repository with `git` keeps it, but a ZIP download or a Finder copy drops it. Fix it once:
+
+```zsh
+cd /path/to/project          # tip: type "cd " and drag the project folder into Terminal
+chmod +x Melody_TUI.command setup_mac.command
+```
+
+If macOS then complains that the file comes from the internet, clear the flag as well:
+
+```zsh
+xattr -d com.apple.quarantine Melody_TUI.command setup_mac.command
+```
+
+You can also skip double-clicking and launch from Terminal, which needs no special permissions:
+
+```zsh
+zsh Melody_TUI.command
+```
 
 ## Development
 
