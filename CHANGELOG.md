@@ -2,6 +2,9 @@
 
 ## 1.1.1 - License
 
+### Documentation
+- Redesigned README: SVG banner (`assets/banner.svg`), navigation row, feature cards, platform table, grouped keybinding tables, collapsible troubleshooting, GitHub callouts.
+
 ### Added
 - MIT `LICENSE` file, license badge and section in the README, and license metadata in `pyproject.toml`.
 
