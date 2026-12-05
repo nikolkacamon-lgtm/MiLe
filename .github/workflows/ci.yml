@@ -36,7 +36,7 @@ jobs:
           python -m pip install -r requirements.txt
 
       - name: Environment check
-        run: python app.py --doctor
+        run: python -m mile --doctor
         continue-on-error: true
 
       - name: Run tests

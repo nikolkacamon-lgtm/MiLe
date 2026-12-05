@@ -13,8 +13,8 @@ import random
 from pathlib import Path
 from typing import Any
 
-from config import DEFAULT_CACHE_FILE, DEFAULT_PLAYLISTS_FILE, RepeatMode, atomic_write_json
-from metadata import SUPPORTED_EXTENSIONS, TrackMetadata, read_metadata
+from .config import DEFAULT_CACHE_FILE, DEFAULT_PLAYLISTS_FILE, RepeatMode, atomic_write_json
+from .metadata import SUPPORTED_EXTENSIONS, TrackMetadata, read_metadata
 
 
 class MusicLibrary:

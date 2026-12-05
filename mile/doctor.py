@@ -1,4 +1,4 @@
-"""Environment self-check for Melody TUI (`python app.py --doctor`).
+"""Environment self-check for MiLe (`python -m mile --doctor`).
 
 Reports whether everything the player needs is available on this machine:
 Python version, Python packages, libmpv, yt-dlp, ffmpeg, chafa, and the music folder.
@@ -13,7 +13,7 @@ import sys
 from importlib import metadata
 from pathlib import Path
 
-from _version import __version__
+from ._version import __version__
 
 OK = "[ ok ]"
 WARN = "[warn]"
@@ -32,7 +32,7 @@ def _package_version(name: str) -> str | None:
 def _libmpv_hint() -> str:
     if sys.platform == "win32":
         return (
-            "put libmpv-2.dll (or mpv-2.dll) next to app.py or into the 'mpv' folder "
+            "put libmpv-2.dll (or mpv-2.dll) into the project folder or into its 'mpv' subfolder "
             "(download: https://sourceforge.net/projects/mpv-player-windows/files/libmpv/)"
         )
     if sys.platform == "darwin":
@@ -54,7 +54,7 @@ def collect_report() -> tuple[list[tuple[str, str, str]], bool]:
     rows: list[tuple[str, str, str]] = []
     required_ok = True
 
-    rows.append((OK, "Melody TUI", __version__))
+    rows.append((OK, "MiLe", __version__))
     rows.append((OK, "Platform", f"{platform.system()} {platform.release()} ({platform.machine()})"))
 
     py_ok = sys.version_info >= (3, 11)
@@ -70,7 +70,7 @@ def collect_report() -> tuple[list[tuple[str, str, str]], bool]:
             rows.append((OK, f"package {pkg}", ver))
 
     try:
-        import audio_engine
+        from . import audio_engine
 
         mpv_error = audio_engine._MPV_IMPORT_ERROR  # noqa: SLF001
         mpv_loaded = audio_engine._mpv is not None  # noqa: SLF001
@@ -83,7 +83,7 @@ def collect_report() -> tuple[list[tuple[str, str, str]], bool]:
         required_ok = False
 
     try:
-        from online import find_yt_dlp_binary
+        from .online import find_yt_dlp_binary
 
         ytdlp = find_yt_dlp_binary()
     except Exception:  # pragma: no cover - defensive
@@ -100,7 +100,7 @@ def collect_report() -> tuple[list[tuple[str, str, str]], bool]:
         rows.append((WARN, "ffmpeg", f"not found - MP3 export disabled; {_tool_hint('ffmpeg')}"))
 
     try:
-        from cover_renderer import _find_chafa_binary
+        from .cover_renderer import _find_chafa_binary
 
         chafa = _find_chafa_binary()
     except Exception:  # pragma: no cover - defensive
@@ -111,7 +111,7 @@ def collect_report() -> tuple[list[tuple[str, str, str]], bool]:
         rows.append((WARN, "chafa", f"not found - optional, half-block covers are used instead; {_tool_hint('chafa')}"))
 
     try:
-        from config import load_config
+        from .config import load_config
 
         music_dir = load_config().music_path
         if music_dir.is_dir():
@@ -128,12 +128,12 @@ def run_doctor() -> int:
     """Prints the environment report and returns a process exit code (0 = ready to play)."""
     rows, required_ok = collect_report()
     width = max(len(title) for _status, title, _detail in rows)
-    print("Melody TUI environment check\n")
+    print("MiLe environment check\n")
     for status, title, detail in rows:
         print(f"{status} {title.ljust(width)}  {detail}")
     print()
     if required_ok:
-        print("Everything required is in place. Start the player with: python app.py")
+        print("Everything required is in place. Start the player with: python -m mile")
         return 0
     print("Some required components are missing - fix the [FAIL] lines above and run --doctor again.")
     return 1

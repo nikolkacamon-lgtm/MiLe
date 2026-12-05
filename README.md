@@ -1,4 +1,4 @@
-<h1 align="center">Melody TUI</h1>
+<h1 align="center">MiLe</h1>
 
 <p align="center">
   A beautiful terminal music player for <b>Windows</b> and <b>macOS</b>:<br>
@@ -49,17 +49,17 @@
 
 Requires Windows 10 or 11 and **[Windows Terminal](https://aka.ms/terminal)** (preinstalled on Windows 11).
 
-1. **Get the project** (clone the repository or unpack the ZIP), for example into `C:\MelodyTUI`.
-2. **Download libmpv** (the audio library). From the [mpv-player-windows libmpv page](https://sourceforge.net/projects/mpv-player-windows/files/libmpv/) take `mpv-dev-x86_64-*.7z`, extract `libmpv-2.dll` (or `mpv-2.dll`) and put it **next to `app.py`** (or into a `mpv` subfolder).
-3. **Run `setup_windows.bat`.** It installs Python 3.12 (if missing), `yt-dlp` and `ffmpeg` through `winget`, creates a virtual environment, installs the dependencies and runs the self-check.
-4. **Double-click `Melody_TUI.bat`** to play.
+1. **Get the project** (clone the repository or unpack the ZIP), for example into `C:\MiLe`.
+2. **Download libmpv** (the audio library). From the [mpv-player-windows libmpv page](https://sourceforge.net/projects/mpv-player-windows/files/libmpv/) take `mpv-dev-x86_64-*.7z`, extract `libmpv-2.dll` (or `mpv-2.dll`) and put it **into the project folder** (next to `README.md`) or into a `mpv` subfolder.
+3. **Run `scripts\windows\setup_windows.bat`.** It installs Python 3.12 (if missing), `yt-dlp` and `ffmpeg` through `winget`, creates a virtual environment, installs the dependencies and runs the self-check.
+4. **Double-click `scripts\windows\MiLe.bat`** to play. Tip: right-click it, choose **Send to > Desktop (create shortcut)** for a Desktop icon.
 
 > If Python was installed by the script for the first time, close the window and run `setup_windows.bat` once more.
 
-Manual launch from PowerShell:
+Manual launch from PowerShell (in the project folder):
 
 ```powershell
-.venv\Scripts\python.exe app.py
+.venv\Scripts\python.exe -m mile
 ```
 
 ### macOS
@@ -70,17 +70,17 @@ Requires [Homebrew](https://brew.sh).
 brew install python@3.12 mpv chafa yt-dlp
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python app.py
+.venv/bin/python -m mile
 ```
 
-Or simply double-click `setup_mac.command`, then `Melody_TUI.command`. If macOS refuses to open them, see [the fix below](#macos-cannot-open-melody_tuicommand).
+Or simply double-click `scripts/macos/setup_mac.command`, then `scripts/macos/MiLe.command`. If macOS refuses to open them, see [the fix below](#macos-cannot-open-milecommand).
 
-Keep `Melody_TUI.command` inside the project folder (it finds the player relative to its own location). For a Desktop shortcut, right-click the file in Finder and choose **Make Alias**, then move the alias to the Desktop.
+Keep the `.command` files where they are (they find the player relative to their own location). For a Desktop shortcut, right-click the file in Finder and choose **Make Alias**, then move the alias to the Desktop.
 
 ## Usage
 
 ```text
-python app.py [options]
+python -m mile [options]      (or `mile` after `pip install -e .`)
 
   --dir PATH              music folder (default: saved setting, or ~/Music)
   --rescan                rescan tags, ignoring the cache
@@ -90,9 +90,9 @@ python app.py [options]
   --version               print the version and exit
 ```
 
-Optional environment variable: `MELODY_TUI_AO` forces the mpv audio output (for example `MELODY_TUI_AO=null` on a machine without a sound card, such as a server or CI runner).
+Optional environment variable: `MILE_AO` forces the mpv audio output (for example `MILE_AO=null` on a machine without a sound card, such as a server or CI runner).
 
-Run `python app.py --doctor` any time something does not work: it checks Python, packages, libmpv, yt-dlp, ffmpeg, chafa and your music folder, and prints a fix for each problem.
+Run `python -m mile --doctor` any time something does not work: it checks Python, packages, libmpv, yt-dlp, ffmpeg, chafa and your music folder, and prints a fix for each problem.
 
 ## Keybindings
 
@@ -122,7 +122,7 @@ Run `python app.py --doctor` any time something does not work: it checks Python,
 | `kitty`, `iterm2` | terminals that support these image protocols (kitty, WezTerm, Ghostty, iTerm2) |
 | `auto` | picks the best mode for your terminal |
 
-**Windows Terminal** supports neither the kitty nor the iTerm2 protocol, so Melody TUI automatically uses `halfblock` there even if you pick one of them. Press `c` to cycle through the modes.
+**Windows Terminal** supports neither the kitty nor the iTerm2 protocol, so MiLe automatically uses `halfblock` there even if you pick one of them. Press `c` to cycle through the modes.
 
 ## Where data is stored
 
@@ -137,38 +137,38 @@ It holds `config.json` (settings and last track), `library_cache.json` (tag cach
 
 ## Troubleshooting
 
-First run `python app.py --doctor`. Common cases:
+First run `python -m mile --doctor`. Common cases:
 
 | Problem | Solution |
 |---|---|
-| `Failed to load python-mpv / libmpv` | **Windows:** `libmpv-2.dll` is missing next to `app.py` / in `mpv\`, or its bitness differs from Python's (use 64-bit for both). **macOS:** `brew install mpv`. |
-| macOS: **"Cannot run Melody_TUI.command because you do not have appropriate access privileges"** | The file lost its execute permission (this happens when the project comes from a ZIP download or is copied with Finder). In Terminal, inside the project folder, run `chmod +x Melody_TUI.command setup_mac.command`, then double-click again. See [details below](#macos-cannot-open-melody_tuicommand). |
-| macOS: "Melody_TUI.command cannot be opened because it is from an unidentified developer" (or is from the internet) | Right-click the file, choose **Open**, then **Open** again. Or remove the quarantine flag: `xattr -d com.apple.quarantine Melody_TUI.command setup_mac.command`. |
+| `Failed to load python-mpv / libmpv` | **Windows:** `libmpv-2.dll` is missing from the project folder / `mpv\`, or its bitness differs from Python's (use 64-bit for both). **macOS:** `brew install mpv`. |
+| macOS: **"Cannot run MiLe.command because you do not have appropriate access privileges"** | The file lost its execute permission (this happens when the project comes from a ZIP download or is copied with Finder). In Terminal, inside the project folder, run `chmod +x scripts/macos/*.command`, then double-click again. See [details below](#macos-cannot-open-milecommand). |
+| macOS: "MiLe.command cannot be opened because it is from an unidentified developer" (or is from the internet) | Right-click the file, choose **Open**, then **Open** again. Or remove the quarantine flag: `xattr -d com.apple.quarantine scripts/macos/*.command`. |
 | Online search is empty or says `yt-dlp not found` | Windows: `winget install yt-dlp.yt-dlp`. macOS: `brew install yt-dlp`. Then open a new terminal. |
 | MP3 export fails | Install ffmpeg. Windows: `winget install Gyan.FFmpeg`. macOS: `brew install ffmpeg`. Then open a new terminal. |
-| Garbled characters or broken layout on Windows | Use **Windows Terminal** and start via `Melody_TUI.bat` (it enables UTF-8). The legacy `cmd.exe` window is not supported. |
+| Garbled characters or broken layout on Windows | Use **Windows Terminal** and start via `scripts\windows\MiLe.bat` (it enables UTF-8). The legacy `cmd.exe` window is not supported. |
 | No cover art | Press `c` and choose `halfblock` or `ascii`. |
 | No lyrics found | Put `Song Name.lrc` next to `Song Name.mp3`, or embed lyrics in the file tags. |
 
-### macOS: cannot open Melody_TUI.command
+### macOS: cannot open MiLe.command
 
-Double-clicking `Melody_TUI.command` can show *"Cannot run the file because you do not have appropriate access privileges"*. The file simply has no permission to run. Cloning the repository with `git` keeps it, but a ZIP download or a Finder copy drops it. Fix it once:
+Double-clicking `MiLe.command` can show *"Cannot run the file because you do not have appropriate access privileges"*. The file simply has no permission to run. Cloning the repository with `git` keeps it, but a ZIP download or a Finder copy drops it. Fix it once:
 
 ```zsh
 cd /path/to/project          # tip: type "cd " and drag the project folder into Terminal
-chmod +x Melody_TUI.command setup_mac.command
+chmod +x scripts/macos/*.command
 ```
 
 If macOS then complains that the file comes from the internet, clear the flag as well:
 
 ```zsh
-xattr -d com.apple.quarantine Melody_TUI.command setup_mac.command
+xattr -d com.apple.quarantine scripts/macos/*.command
 ```
 
 You can also skip double-clicking and launch from Terminal, which needs no special permissions:
 
 ```zsh
-zsh Melody_TUI.command
+zsh scripts/macos/MiLe.command
 ```
 
 ## Development
@@ -184,7 +184,17 @@ Tests run on Linux, macOS and Windows in GitHub Actions (see `.github/workflows/
 
 Project layout:
 
-| File | Purpose |
+```text
+mile/          the player (Python package, run with `python -m mile`)
+scripts/
+  windows/           MiLe.bat, setup_windows.bat
+  macos/             MiLe.command, setup_mac.command
+tests/               unit, integration and cross-platform tests
+.github/workflows/   CI (Ubuntu, macOS, Windows)
+README.md  CHANGELOG.md  pyproject.toml  requirements.txt
+```
+
+| Module (`mile/`) | Purpose |
 |---|---|
 | `app.py` | Textual UI and application logic |
 | `audio_engine.py` | libmpv wrapper (playback, seeking, volume, events) |

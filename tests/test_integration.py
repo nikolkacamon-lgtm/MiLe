@@ -14,7 +14,7 @@ from unittest.mock import patch
 import os
 
 # Tests must not need a sound card (CI runners have none) and must not play audio aloud.
-os.environ.setdefault("MELODY_TUI_AO", "null")
+os.environ.setdefault("MILE_AO", "null")
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -39,7 +39,7 @@ class IntegrationTests(unittest.TestCase):
             wf.writeframes(b"\x00\x00" * frames)
 
     def test_real_pillow_and_chafa_cover_rendering(self) -> None:
-        from cover_renderer import CoverRenderer, TerminalProtocol
+        from mile.cover_renderer import CoverRenderer, TerminalProtocol
 
         png = self._make_png_bytes()
 
@@ -81,8 +81,8 @@ class IntegrationTests(unittest.TestCase):
         self.assertTrue(all(ord(ch) < 128 for ch in disc_frames[0].plain))
 
     def test_real_wav_metadata_folder_cover_and_lyrics(self) -> None:
-        from lyrics import load_lyrics_for_track
-        from metadata import extract_cover_bytes, read_metadata
+        from mile.lyrics import load_lyrics_for_track
+        from mile.metadata import extract_cover_bytes, read_metadata
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -109,8 +109,8 @@ class IntegrationTests(unittest.TestCase):
         from mutagen.id3 import APIC, SYLT, TALB, TIT2, TPE1, Encoding
         from mutagen.wave import WAVE
 
-        from lyrics import load_lyrics_for_track
-        from metadata import extract_cover_bytes, read_metadata
+        from mile.lyrics import load_lyrics_for_track
+        from mile.metadata import extract_cover_bytes, read_metadata
 
         with tempfile.TemporaryDirectory() as tmp:
             wav_with_id3 = Path(tmp) / "tagged.wav"
@@ -153,8 +153,8 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(lyrics.active_index(1.5), 1)
 
     def test_real_libmpv_audio_engine(self) -> None:
-        import audio_engine
-        from audio_engine import AudioEngine
+        from mile import audio_engine
+        from mile.audio_engine import AudioEngine
 
         if audio_engine._mpv is None:  # noqa: SLF001
             self.skipTest(f"libmpv is not available: {audio_engine._MPV_IMPORT_ERROR}")  # noqa: SLF001
@@ -177,7 +177,7 @@ class IntegrationTests(unittest.TestCase):
 
 class TextualAppPilotTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
-        import audio_engine
+        from mile import audio_engine
 
         if audio_engine._mpv is None:  # noqa: SLF001
             self.skipTest(f"libmpv is not available: {audio_engine._MPV_IMPORT_ERROR}")  # noqa: SLF001
@@ -185,7 +185,7 @@ class TextualAppPilotTests(unittest.IsolatedAsyncioTestCase):
     async def test_headless_app_navigation_and_modals(self) -> None:
         from PIL import Image
 
-        from app import (
+        from mile.app import (
             CenteredLyricsView,
             DiscCoverWidget,
             HelpScreen,
@@ -193,7 +193,7 @@ class TextualAppPilotTests(unittest.IsolatedAsyncioTestCase):
             TrackMenuScreen,
             TrackMenuTable,
         )
-        from config import PlayerConfig
+        from mile.config import PlayerConfig
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -221,14 +221,14 @@ class TextualAppPilotTests(unittest.IsolatedAsyncioTestCase):
                 return PlayerConfig(music_dir=str(music_dir), volume=70)
 
             def _save(cfg: PlayerConfig) -> None:
-                from config import save_config
+                from mile.config import save_config
 
                 save_config(cfg, cfg_file)
 
             with (
-                patch("app.load_config", side_effect=_load),
-                patch("app.save_config", side_effect=_save),
-                patch("library.DEFAULT_CACHE_FILE", cache_file),
+                patch("mile.app.load_config", side_effect=_load),
+                patch("mile.app.save_config", side_effect=_save),
+                patch("mile.library.DEFAULT_CACHE_FILE", cache_file),
             ):
                 pl_file = root / "playlists.json"
                 app = MusicPlayerApp(music_dir_override=music_dir, playlists_file_override=pl_file)
@@ -344,11 +344,11 @@ class TextualAppPilotTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(pl_file.exists())
 
     async def test_online_queue_preserved_on_tab_browse_and_auto_skips_bad_track(self) -> None:
-        from app import MusicPlayerApp, TrackMenuScreen
-        from config import PlayerConfig, RepeatMode, save_config
-        from lyrics import LyricsData
-        from metadata import TrackMetadata
-        from online import OnlineSearchError, OnlineStreamInfo
+        from mile.app import MusicPlayerApp, TrackMenuScreen
+        from mile.config import PlayerConfig, RepeatMode, save_config
+        from mile.lyrics import LyricsData
+        from mile.metadata import TrackMetadata
+        from mile.online import OnlineSearchError, OnlineStreamInfo
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -477,13 +477,13 @@ class TextualAppPilotTests(unittest.IsolatedAsyncioTestCase):
                 save_config(cfg, cfg_file)
 
             with (
-                patch("app.load_config", side_effect=_load),
-                patch("app.save_config", side_effect=_save),
-                patch("library.DEFAULT_CACHE_FILE", cache_file),
-                patch("app.search_online_tracks", side_effect=_fake_search),
-                patch("app.resolve_online_stream", side_effect=_fake_resolve),
-                patch("app.fetch_url_bytes", return_value=None),
-                patch("app.fetch_online_lyrics", return_value=LyricsData(lines=[], is_synced=False, source="none")),
+                patch("mile.app.load_config", side_effect=_load),
+                patch("mile.app.save_config", side_effect=_save),
+                patch("mile.library.DEFAULT_CACHE_FILE", cache_file),
+                patch("mile.app.search_online_tracks", side_effect=_fake_search),
+                patch("mile.app.resolve_online_stream", side_effect=_fake_resolve),
+                patch("mile.app.fetch_url_bytes", return_value=None),
+                patch("mile.app.fetch_online_lyrics", return_value=LyricsData(lines=[], is_synced=False, source="none")),
             ):
                 app = MusicPlayerApp(music_dir_override=music_dir, playlists_file_override=pl_file)
                 async with app.run_test(size=(120, 36)) as pilot:

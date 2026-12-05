@@ -20,8 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from lyrics import LyricLine, LyricsData, WordTiming, parse_lrc
-from metadata import TrackMetadata
+from .lyrics import LyricLine, LyricsData, WordTiming, parse_lrc
+from .metadata import TrackMetadata
 
 NOISE_TITLE_RE = re.compile(
     r"\s*[\(\[](?:official\s*(?:music\s*)?video|official\s*audio|lyrics?|audio|hd|4k|hq|"
@@ -624,7 +624,7 @@ def fetch_url_bytes(url: str, timeout: float = 6.0, max_bytes: int = 5 * 1024 * 
         return None
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "MelodyTUI/1.0 (+https://localhost)"},
+        headers={"User-Agent": "MiLe/1.1 (+https://localhost)"},
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:

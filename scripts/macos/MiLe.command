@@ -1,7 +1,7 @@
 #!/bin/zsh
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-APP_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$APP_DIR" || {
   echo "Directory not found: $APP_DIR"
   read -k 1 "?Press any key to exit..."
@@ -10,7 +10,7 @@ cd "$APP_DIR" || {
 
 if [ ! -x "$APP_DIR/.venv/bin/python" ]; then
   echo "Virtual environment not configured yet. Running setup_mac.command..."
-  zsh "$APP_DIR/setup_mac.command"
+  zsh "$APP_DIR/scripts/macos/setup_mac.command"
 fi
 
 if [ ! -x "$APP_DIR/.venv/bin/python" ]; then
@@ -19,7 +19,7 @@ if [ ! -x "$APP_DIR/.venv/bin/python" ]; then
   exit 1
 fi
 
-"$APP_DIR/.venv/bin/python" "$APP_DIR/app.py" "$@" || {
+"$APP_DIR/.venv/bin/python" -m mile "$@" || {
   echo ""
   echo "Player exited with an error."
   read -k 1 "?Press any key to exit..."

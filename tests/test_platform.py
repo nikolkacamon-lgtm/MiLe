@@ -14,7 +14,7 @@ for _path in (str(PROJECT_ROOT), str(TESTS_DIR)):
         sys.path.insert(0, _path)
 
 import test_core  # noqa: E402,F401  (installs lightweight dependency stubs when needed)
-from cover_renderer import TerminalProtocol, detect_terminal_protocol  # noqa: E402
+from mile.cover_renderer import TerminalProtocol, detect_terminal_protocol  # noqa: E402
 
 
 class WindowsTerminalCoverTests(unittest.TestCase):
@@ -34,53 +34,53 @@ class WindowsTerminalCoverTests(unittest.TestCase):
 
     def test_windows_terminal_auto_uses_chafa_or_halfblock(self) -> None:
         env = {"WT_SESSION": "abc-123"}
-        with patch("cover_renderer.shutil.which", return_value=None), patch(
-            "cover_renderer.os.path.isfile", return_value=False
+        with patch("mile.cover_renderer.shutil.which", return_value=None), patch(
+            "mile.cover_renderer.os.path.isfile", return_value=False
         ):
             self.assertEqual(detect_terminal_protocol("auto", env), TerminalProtocol.HALFBLOCK)
-        with patch("cover_renderer.shutil.which", return_value=r"C:\tools\chafa.exe"):
+        with patch("mile.cover_renderer.shutil.which", return_value=r"C:\tools\chafa.exe"):
             self.assertEqual(detect_terminal_protocol("auto", env), TerminalProtocol.CHAFA)
 
 
 class BinaryLookupTests(unittest.TestCase):
     def test_yt_dlp_found_on_path(self) -> None:
-        from online import find_yt_dlp_binary
+        from mile.online import find_yt_dlp_binary
 
-        with patch("online.shutil.which", return_value="/somewhere/yt-dlp"):
+        with patch("mile.online.shutil.which", return_value="/somewhere/yt-dlp"):
             self.assertEqual(find_yt_dlp_binary(), "/somewhere/yt-dlp")
 
     def test_yt_dlp_missing_returns_none(self) -> None:
-        from online import find_yt_dlp_binary
+        from mile.online import find_yt_dlp_binary
 
-        with patch("online.shutil.which", return_value=None), patch("online.os.path.isfile", return_value=False):
+        with patch("mile.online.shutil.which", return_value=None), patch("mile.online.os.path.isfile", return_value=False):
             self.assertIsNone(find_yt_dlp_binary())
 
 
 class DoctorTests(unittest.TestCase):
     def test_report_has_core_rows(self) -> None:
-        from doctor import collect_report
+        from mile.doctor import collect_report
 
         rows, _ok = collect_report()
         titles = {title for _status, title, _detail in rows}
-        for expected in ("Melody TUI", "Platform", "Python", "libmpv", "yt-dlp", "ffmpeg", "music folder"):
+        for expected in ("MiLe", "Platform", "Python", "libmpv", "yt-dlp", "ffmpeg", "music folder"):
             self.assertIn(expected, titles)
 
     def test_report_is_pure_ascii(self) -> None:
-        from doctor import collect_report
+        from mile.doctor import collect_report
 
         rows, _ok = collect_report()
         for status, title, detail in rows:
             f"{status}{title}".encode("ascii")  # status and title must be ASCII-safe for cp1252 consoles
 
     def test_version_is_semver_like(self) -> None:
-        from _version import __version__
+        from mile._version import __version__
 
         self.assertRegex(__version__, r"^\d+\.\d+\.\d+")
 
 
 class AudioOutputOverrideTests(unittest.TestCase):
     def test_ao_override_is_passed_to_mpv(self) -> None:
-        import audio_engine
+        from mile import audio_engine
 
         captured: dict[str, object] = {}
 
@@ -95,12 +95,12 @@ class AudioOutputOverrideTests(unittest.TestCase):
                 object.__setattr__(self, name, value)
 
         fake_module = type("FakeMpvModule", (), {"MPV": FakeMPV})
-        with patch.object(audio_engine, "_mpv", fake_module), patch.dict("os.environ", {"MELODY_TUI_AO": "null"}):
+        with patch.object(audio_engine, "_mpv", fake_module), patch.dict("os.environ", {"MILE_AO": "null"}):
             audio_engine.AudioEngine()
         self.assertEqual(captured.get("ao"), "null")
 
     def test_no_ao_override_by_default(self) -> None:
-        import audio_engine
+        from mile import audio_engine
 
         captured: dict[str, object] = {}
 
@@ -112,7 +112,7 @@ class AudioOutputOverrideTests(unittest.TestCase):
                 return lambda func: func
 
         fake_module = type("FakeMpvModule", (), {"MPV": FakeMPV})
-        env = {k: v for k, v in __import__("os").environ.items() if k != "MELODY_TUI_AO"}
+        env = {k: v for k, v in __import__("os").environ.items() if k != "MILE_AO"}
         with patch.object(audio_engine, "_mpv", fake_module), patch.dict("os.environ", env, clear=True):
             audio_engine.AudioEngine()
         self.assertNotIn("ao", captured)
@@ -121,7 +121,7 @@ class AudioOutputOverrideTests(unittest.TestCase):
 class ArgParseTests(unittest.TestCase):
     def test_version_and_doctor_flags_registered(self) -> None:
         try:
-            from app import parse_args
+            from mile.app import parse_args
         except ImportError:
             self.skipTest("textual not installed")
         self.assertTrue(parse_args(["--doctor"]).doctor)

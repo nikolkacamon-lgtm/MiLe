@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 - Cleaner repository layout and the MiLe name
+
+### Changed
+- The project is now called **MiLe** (it was "Melody TUI"): new README title, UI titles, `mile` package and `mile` console command.
+- `MELODY_TUI_AO` environment variable renamed to `MILE_AO`.
+- Launchers renamed to `MiLe.bat` and `MiLe.command`.
+- Settings are still stored in `.config/tui_music_player`, so existing settings and playlists keep working.
+- The player code now lives in the `mile/` package. Start it with `python -m mile` (or `mile` after `pip install -e .`) instead of `python app.py`.
+- Launcher and setup scripts moved to `scripts/windows/` and `scripts/macos/`.
+- Tests, CI, README and `pyproject.toml` updated for the new layout; libmpv DLL lookup on Windows now searches the project root.
+
 ## 1.0.0 - Windows support and cross-platform release
 
 ### Added

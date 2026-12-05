@@ -62,9 +62,9 @@ except ImportError:
     sys.modules["rich.style"] = rich_style_stub
     sys.modules["rich.text"] = rich_text_stub
 
-from audio_engine import AudioEngine, AudioEngineError, _format_mpv_error  # noqa: E402
-from config import CoverBackend, PlayerConfig, RepeatMode, load_config, save_config  # noqa: E402
-from cover_renderer import (  # noqa: E402
+from mile.audio_engine import AudioEngine, AudioEngineError, _format_mpv_error  # noqa: E402
+from mile.config import CoverBackend, PlayerConfig, RepeatMode, load_config, save_config  # noqa: E402
+from mile.cover_renderer import (  # noqa: E402
     PreparedCover,
     TerminalProtocol,
     build_iterm2_sequence,
@@ -73,10 +73,10 @@ from cover_renderer import (  # noqa: E402
     detect_terminal_protocol,
     render_3d_disc_frame,
 )
-from library import MusicLibrary, PlaybackQueue, PlaylistStore, filter_track_indices  # noqa: E402
-from lyrics import load_lyrics_for_track, parse_lrc  # noqa: E402
-from metadata import TrackMetadata  # noqa: E402
-from online import (  # noqa: E402
+from mile.library import MusicLibrary, PlaybackQueue, PlaylistStore, filter_track_indices  # noqa: E402
+from mile.lyrics import load_lyrics_for_track, parse_lrc  # noqa: E402
+from mile.metadata import TrackMetadata  # noqa: E402
+from mile.online import (  # noqa: E402
     OnlineSearchError,
     _parse_ytm_song_item,
     _query_lrclib,
@@ -235,21 +235,21 @@ class QueueTests(unittest.TestCase):
             self.assertEqual(first[0].codec, "FLAC")
             self.assertTrue(cache_path.exists())
 
-            with patch("library.read_metadata", side_effect=AssertionError("Should hit cache")):
+            with patch("mile.library.read_metadata", side_effect=AssertionError("Should hit cache")):
                 second = lib.scan(music)
             self.assertEqual(len(second), 1)
 
 
 class AudioEngineTests(unittest.TestCase):
     def test_missing_mpv_raises_clean_error(self) -> None:
-        with patch("audio_engine._mpv", None):
+        with patch("mile.audio_engine._mpv", None):
             with self.assertRaises(AudioEngineError):
                 AudioEngine()
 
 
 class CoverRendererTests(unittest.TestCase):
     def test_terminal_autodetect(self) -> None:
-        with patch("cover_renderer.shutil.which", return_value="/opt/homebrew/bin/chafa"):
+        with patch("mile.cover_renderer.shutil.which", return_value="/opt/homebrew/bin/chafa"):
             self.assertEqual(
                 detect_terminal_protocol("auto", {"TERM_PROGRAM": "ghostty"}),
                 TerminalProtocol.KITTY,
@@ -275,8 +275,8 @@ class CoverRendererTests(unittest.TestCase):
                 TerminalProtocol.CHAFA,
             )
 
-        with patch("cover_renderer.shutil.which", return_value=None), patch(
-            "cover_renderer.os.path.isfile", return_value=False
+        with patch("mile.cover_renderer.shutil.which", return_value=None), patch(
+            "mile.cover_renderer.os.path.isfile", return_value=False
         ):
             self.assertEqual(
                 detect_terminal_protocol("auto", {"TERM_PROGRAM": "Apple_Terminal"}),
@@ -358,9 +358,9 @@ class OnlineSearchTests(unittest.TestCase):
             returncode=0, stdout=channel_row + "\n" + vlog_row + "\n" + fake_row + "\n", stderr=""
         )
         with (
-            patch("online._search_ytmusic_songs", return_value=[]),
-            patch("online.find_yt_dlp_binary", return_value="/opt/homebrew/bin/yt-dlp"),
-            patch("online.subprocess.run", return_value=fake_proc),
+            patch("mile.online._search_ytmusic_songs", return_value=[]),
+            patch("mile.online.find_yt_dlp_binary", return_value="/opt/homebrew/bin/yt-dlp"),
+            patch("mile.online.subprocess.run", return_value=fake_proc),
         ):
             tracks = search_online_tracks("Artist Name", source="auto", limit=5)
             self.assertEqual(len(tracks), 1)
@@ -371,8 +371,8 @@ class OnlineSearchTests(unittest.TestCase):
 
         # 3. Verify valid YouTube Music Songs results never pull SoundCloud/YT fallback behind them
         with (
-            patch("online._search_ytmusic_songs", return_value=[ytm_track]),
-            patch("online._search_via_ytdlp_music_only") as ytdlp_mock,
+            patch("mile.online._search_ytmusic_songs", return_value=[ytm_track]),
+            patch("mile.online._search_via_ytdlp_music_only") as ytdlp_mock,
         ):
             pure_ytm = search_online_tracks("Henny+", source="auto", limit=10)
             self.assertEqual(len(pure_ytm), 1)
@@ -393,9 +393,9 @@ class OnlineSearchTests(unittest.TestCase):
         fake_proc_403 = types.SimpleNamespace(returncode=0, stdout=resolve_json_403, stderr="")
         fake_proc_ok = types.SimpleNamespace(returncode=0, stdout=resolve_json_ok, stderr="")
         with (
-            patch("online.find_yt_dlp_binary", return_value="/opt/homebrew/bin/yt-dlp"),
-            patch("online.subprocess.run", side_effect=[fake_proc_403, fake_proc_ok]),
-            patch("online._probe_stream_url", side_effect=[False, True]),
+            patch("mile.online.find_yt_dlp_binary", return_value="/opt/homebrew/bin/yt-dlp"),
+            patch("mile.online.subprocess.run", side_effect=[fake_proc_403, fake_proc_ok]),
+            patch("mile.online._probe_stream_url", side_effect=[False, True]),
         ):
             info = resolve_online_stream("https://music.youtube.com/watch?v=1")
             self.assertEqual(info.stream_url, "https://cdn.example.com/audio.webm")
@@ -416,9 +416,9 @@ class OnlineSearchTests(unittest.TestCase):
         )
         fake_bad = types.SimpleNamespace(returncode=0, stdout=bad_video_json, stderr="")
         with (
-            patch("online.find_yt_dlp_binary", return_value="/opt/homebrew/bin/yt-dlp"),
-            patch("online.subprocess.run", return_value=fake_bad),
-            patch("online._probe_stream_url", return_value=True),
+            patch("mile.online.find_yt_dlp_binary", return_value="/opt/homebrew/bin/yt-dlp"),
+            patch("mile.online.subprocess.run", return_value=fake_bad),
+            patch("mile.online._probe_stream_url", return_value=True),
         ):
             with self.assertRaises(OnlineSearchError):
                 resolve_online_stream("https://www.youtube.com/watch?v=bad")
@@ -428,7 +428,7 @@ class OnlineSearchTests(unittest.TestCase):
             '[{"id": 1, "duration": 240, "plainLyrics": "Warm place..."},'
             '{"id": 2, "duration": 240, "syncedLyrics": "[00:44.75] Тёплое место"}]'
         ).encode("utf-8")
-        with patch("online.fetch_url_bytes", return_value=lrclib_payload):
+        with patch("mile.online.fetch_url_bytes", return_value=lrclib_payload):
             res = _query_lrclib("Кино Группа крови", duration=240.0, prefer_cyrillic=True)
         self.assertIsNotNone(res)
         self.assertTrue(res.is_synced)  # type: ignore[union-attr]
@@ -441,7 +441,7 @@ class OnlineSearchTests(unittest.TestCase):
                 return json3_sub
             return None
 
-        with patch("online.fetch_url_bytes", side_effect=_fake_fetch):
+        with patch("mile.online.fetch_url_bytes", side_effect=_fake_fetch):
             sub_lyrics = fetch_online_lyrics(
                 "Группа",
                 "Неизвестная песня",
