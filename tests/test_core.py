@@ -424,7 +424,7 @@ class OnlineSearchTests(unittest.TestCase):
                 resolve_online_stream("https://www.youtube.com/watch?v=bad")
 
     def test_stream_resolution_reports_probe_failure(self) -> None:
-        from urllib.error import HTTPError, URLError
+        from urllib.error import HTTPError
 
         stream_url = "https://cdn.example.com/audio.webm"
         track_url = "https://soundcloud.com/artist/track"
@@ -432,11 +432,6 @@ class OnlineSearchTests(unittest.TestCase):
             (HTTPError(stream_url, code, "test error", {}, None), f"HTTP {code}")
             for code in (401, 403, 404, 410, 503)
         ]
-        cases.extend([
-            (TimeoutError(), "timed out checking"),
-            (URLError(TimeoutError()), "timed out checking"),
-            (URLError("connection failed"), "network error"),
-        ])
         for error, message in cases:
             with (
                 self.subTest(message=message),
@@ -446,6 +441,20 @@ class OnlineSearchTests(unittest.TestCase):
                 self.assertRaisesRegex(OnlineSearchError, message),
             ):
                 resolve_online_stream(track_url)
+
+    def test_stream_resolution_leaves_inconclusive_probe_to_player(self) -> None:
+        from urllib.error import URLError
+
+        stream_url = "https://cdn.example.com/audio.webm"
+        track_url = "https://soundcloud.com/artist/track"
+        for error in (TimeoutError(), URLError(TimeoutError()), URLError("connection failed")):
+            with (
+                self.subTest(error=error),
+                patch("mile.online.find_yt_dlp_binary", return_value="yt-dlp"),
+                patch("mile.online._run_ytdlp_stream_extract", return_value=({"url": stream_url}, "")),
+                patch("mile.online.urllib.request.urlopen", side_effect=error),
+            ):
+                self.assertEqual(resolve_online_stream(track_url).stream_url, stream_url)
 
     def test_russian_lyrics_cyrillic_priority_and_fallbacks(self) -> None:
         lrclib_payload = (
