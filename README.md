@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+  <a href="assets/demo.webp">Watch the playback demo</a> · 4 seconds
+</p>
+
+<p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> · macOS and Windows · Python 3.11+
 </p>
 
