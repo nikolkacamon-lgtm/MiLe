@@ -395,7 +395,7 @@ class OnlineSearchTests(unittest.TestCase):
         with (
             patch("mile.online.find_yt_dlp_binary", return_value="/opt/homebrew/bin/yt-dlp"),
             patch("mile.online.subprocess.run", side_effect=[fake_proc_403, fake_proc_ok]),
-            patch("mile.online._probe_stream_url", side_effect=[False, True]),
+            patch("mile.online._stream_probe_error", side_effect=["upstream stream returned HTTP 403", None]),
         ):
             info = resolve_online_stream("https://music.youtube.com/watch?v=1")
             self.assertEqual(info.stream_url, "https://cdn.example.com/audio.webm")
@@ -418,10 +418,34 @@ class OnlineSearchTests(unittest.TestCase):
         with (
             patch("mile.online.find_yt_dlp_binary", return_value="/opt/homebrew/bin/yt-dlp"),
             patch("mile.online.subprocess.run", return_value=fake_bad),
-            patch("mile.online._probe_stream_url", return_value=True),
+            patch("mile.online._stream_probe_error", return_value=None),
         ):
             with self.assertRaises(OnlineSearchError):
                 resolve_online_stream("https://www.youtube.com/watch?v=bad")
+
+    def test_stream_resolution_reports_probe_failure(self) -> None:
+        from urllib.error import HTTPError, URLError
+
+        stream_url = "https://cdn.example.com/audio.webm"
+        track_url = "https://soundcloud.com/artist/track"
+        cases = [
+            (HTTPError(stream_url, code, "test error", {}, None), f"HTTP {code}")
+            for code in (401, 403, 404, 410, 503)
+        ]
+        cases.extend([
+            (TimeoutError(), "timed out checking"),
+            (URLError(TimeoutError()), "timed out checking"),
+            (URLError("connection failed"), "network error"),
+        ])
+        for error, message in cases:
+            with (
+                self.subTest(message=message),
+                patch("mile.online.find_yt_dlp_binary", return_value="yt-dlp"),
+                patch("mile.online._run_ytdlp_stream_extract", return_value=({"url": stream_url}, "")),
+                patch("mile.online.urllib.request.urlopen", side_effect=error),
+                self.assertRaisesRegex(OnlineSearchError, message),
+            ):
+                resolve_online_stream(track_url)
 
     def test_russian_lyrics_cyrillic_priority_and_fallbacks(self) -> None:
         lrclib_payload = (
