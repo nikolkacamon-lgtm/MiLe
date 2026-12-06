@@ -987,7 +987,21 @@ def download_online_track(webpage_url: str, target_dir: Path) -> Path:
         out_tpl,
         webpage_url,
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=_SUBPROCESS_ENV, timeout=180.0, check=False)
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=_SUBPROCESS_ENV,
+            timeout=180.0,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise OnlineSearchError("Timed out saving MP3 after 180 seconds") from exc
+    except OSError as exc:
+        raise OnlineSearchError(f"Failed to launch yt-dlp: {exc}") from exc
     if proc.returncode != 0 or not proc.stdout.strip():
         err = (proc.stderr or "").strip().splitlines()
         raise OnlineSearchError(err[-1] if err else "Failed to save MP3")
