@@ -456,24 +456,31 @@ def _sanitize_stream_headers(raw_headers: Any) -> dict[str, str]:
     }
 
 
-def _probe_stream_url(url: str, http_headers: dict[str, str], is_hls: bool = False) -> bool:
-    """Checks stream URL reachability before loading into libmpv (rejects HTTP 401/403/404/410)."""
+def _stream_probe_error(url: str, http_headers: dict[str, str], is_hls: bool = False) -> str | None:
+    """Returns a diagnostic if the direct stream URL cannot be opened."""
     if not url.startswith(("http://", "https://")):
-        return True
+        return None
     headers = dict(http_headers)
     if not is_hls:
         headers.setdefault("Range", "bytes=0-511")
     req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=3.5) as resp:
-            return int(getattr(resp, "status", 200) or 200) < 400
+            status = int(getattr(resp, "status", 200) or 200)
     except urllib.error.HTTPError as exc:
-        if exc.code in (401, 403, 404, 410):
-            return False
-        return True
-    except (urllib.error.URLError, TimeoutError, OSError):
-        # Allow callers in offline/unit-test environments to proceed without false rejection.
-        return True
+        status = exc.code
+    except urllib.error.URLError as exc:
+        if isinstance(exc.reason, TimeoutError):
+            return "timed out checking the audio stream"
+        return "network error while checking the audio stream"
+    except TimeoutError:
+        return "timed out checking the audio stream"
+    except OSError:
+        return "network error while checking the audio stream"
+
+    if status >= 400:
+        return f"upstream stream returned HTTP {status}"
+    return None
 
 
 def _run_ytdlp_stream_extract(
@@ -545,6 +552,7 @@ def resolve_online_stream(webpage_url: str, *, prefer_alt_client: bool = False) 
         strategies = [([], http_fmt)]
 
     last_detail = "stream unavailable"
+    last_probe_error = None
     for extra_args, fmt in strategies:
         data, err_detail = _run_ytdlp_stream_extract(yt_dlp_bin, webpage_url, fmt, extra_args)
         if data is None:
@@ -572,8 +580,9 @@ def resolve_online_stream(webpage_url: str, *, prefer_alt_client: bool = False) 
         headers = _sanitize_stream_headers(data.get("http_headers"))
         proto = str(data.get("protocol") or "").lower()
         is_hls = "m3u8" in proto or ".m3u8" in stream_url.lower()
-        if not _probe_stream_url(stream_url, headers, is_hls=is_hls):
-            last_detail = "upstream stream returned HTTP 403/unavailable"
+        probe_error = _stream_probe_error(stream_url, headers, is_hls=is_hls)
+        if probe_error is not None:
+            last_probe_error = probe_error
             continue
 
         acodec = str(data.get("acodec") or data.get("ext") or "STREAM").upper()
@@ -596,7 +605,7 @@ def resolve_online_stream(webpage_url: str, *, prefer_alt_client: bool = False) 
             subtitle_url=subtitle_url,
         )
 
-    raise OnlineSearchError(f"Failed to resolve stream: {last_detail}")
+    raise OnlineSearchError(f"Failed to resolve stream: {last_probe_error or last_detail}")
 
 
 def _pick_subtitle_url(subtitles: Any) -> str:
