@@ -457,7 +457,7 @@ def _sanitize_stream_headers(raw_headers: Any) -> dict[str, str]:
 
 
 def _stream_probe_error(url: str, http_headers: dict[str, str], is_hls: bool = False) -> str | None:
-    """Returns a diagnostic if the direct stream URL cannot be opened."""
+    """Returns an HTTP failure, leaving an inconclusive probe to libmpv."""
     if not url.startswith(("http://", "https://")):
         return None
     headers = dict(http_headers)
@@ -469,14 +469,9 @@ def _stream_probe_error(url: str, http_headers: dict[str, str], is_hls: bool = F
             status = int(getattr(resp, "status", 200) or 200)
     except urllib.error.HTTPError as exc:
         status = exc.code
-    except urllib.error.URLError as exc:
-        if isinstance(exc.reason, TimeoutError):
-            return "timed out checking the audio stream"
-        return "network error while checking the audio stream"
-    except TimeoutError:
-        return "timed out checking the audio stream"
-    except OSError:
-        return "network error while checking the audio stream"
+    except (urllib.error.URLError, TimeoutError, OSError):
+        # A failed connection from the probe does not establish that libmpv cannot open the stream.
+        return None
 
     if status >= 400:
         return f"upstream stream returned HTTP {status}"
