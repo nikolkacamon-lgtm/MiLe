@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 import sys
 import tempfile
+import threading
 import unittest
 import wave
 from io import BytesIO
@@ -157,13 +158,28 @@ class IntegrationTests(unittest.TestCase):
         from mile.audio_engine import AudioEngine
 
         if audio_engine._mpv is None:  # noqa: SLF001
-            self.skipTest(f"libmpv is not available: {audio_engine._MPV_IMPORT_ERROR}")  # noqa: SLF001
+            detail = f"libmpv is not available: {audio_engine._MPV_IMPORT_ERROR}"  # noqa: SLF001
+            if os.environ.get("MILE_REQUIRE_LIBMPV") == "1":
+                self.fail(detail)
+            self.skipTest(detail)
+
+        playback_done = threading.Event()
+        errors: list[str] = []
+
+        def on_error(message: str) -> None:
+            errors.append(message)
+            playback_done.set()
 
         with tempfile.TemporaryDirectory() as tmp:
             wav_path = Path(tmp) / "tone.wav"
             self._make_wav_file(wav_path)
 
-            engine = AudioEngine(volume=65, muted=False)
+            engine = AudioEngine(
+                volume=65,
+                muted=False,
+                on_track_finished=playback_done.set,
+                on_error=on_error,
+            )
             try:
                 engine.load(wav_path, start_pos=0.0, paused=True)
                 snap = engine.get_snapshot()
@@ -171,6 +187,9 @@ class IntegrationTests(unittest.TestCase):
                 self.assertFalse(snap.muted)
                 self.assertEqual(engine.set_volume(40), 40)
                 self.assertTrue(engine.toggle_mute())
+                engine.play()
+                self.assertTrue(playback_done.wait(timeout=10), "WAV playback did not reach EOF")
+                self.assertEqual(errors, [])
             finally:
                 engine.shutdown()
 
