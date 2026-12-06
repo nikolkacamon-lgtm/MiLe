@@ -1140,7 +1140,8 @@ class MusicPlayerApp(App[None]):
 
     #stage.layout-narrow #disc-pane {
         width: 100%;
-        height: 46%;
+        height: 35%;
+        max-height: 12;
         margin-right: 0;
         margin-bottom: 0;
     }
@@ -1162,7 +1163,7 @@ class MusicPlayerApp(App[None]):
 
     #stage.layout-narrow #lyrics-view {
         width: 100%;
-        height: 54%;
+        height: 1fr;
     }
 
     #controls-bar {
@@ -1189,6 +1190,41 @@ class MusicPlayerApp(App[None]):
         color: #cccccc;
         background: #000000;
         margin-left: 1;
+    }
+
+    .compact-player #now-playing-line {
+        padding: 0 1;
+    }
+
+    .compact-player #controls-bar {
+        height: 2;
+        layout: vertical;
+    }
+
+    .compact-player #seek-bar,
+    .compact-player #status-badges {
+        width: 100%;
+    }
+
+    .compact-player #status-badges {
+        min-width: 0;
+        margin-left: 0;
+    }
+
+    #compact-footer {
+        display: none;
+        dock: bottom;
+        height: 1;
+        padding: 0 1;
+        color: #bbbbbb;
+    }
+
+    .compact-player #compact-footer {
+        display: block;
+    }
+
+    .compact-player #main-footer {
+        display: none;
     }
 
     TrackMenuScreen {
@@ -1491,7 +1527,8 @@ class MusicPlayerApp(App[None]):
             yield SeekBar(id="seek-bar")
             yield Static("", id="status-badges")
 
-        yield Footer()
+        yield Footer(id="main-footer")
+        yield Static("Tab Tracks · Space Play · ? Help", id="compact-footer")
 
     def on_mount(self) -> None:
         self._apply_responsive_layout(self.size.width, self.size.height)
@@ -1522,12 +1559,10 @@ class MusicPlayerApp(App[None]):
             stage = self._q("#stage", Container)
         except NoMatches:
             return
-        if width < 92:
-            stage.remove_class("layout-wide")
-            stage.add_class("layout-narrow")
-        else:
-            stage.remove_class("layout-narrow")
-            stage.add_class("layout-wide")
+        narrow = width < 92
+        self.screen_stack[0].set_class(narrow, "compact-player")
+        stage.set_class(narrow, "layout-narrow")
+        stage.set_class(not narrow, "layout-wide")
 
     # ── Track queue and menu management ────────────────────────────────────────
 
@@ -1850,15 +1885,16 @@ class MusicPlayerApp(App[None]):
         paused: bool = False,
         custom_status: str | None = None,
     ) -> None:
-        specs = track.format_audio_specs()
         mute_tag = " | MUTED" if self.config.muted else ""
         if custom_status:
             line = f"{track.artist} - {track.title}  [{custom_status}{mute_tag}]"
         else:
             state = "PAUSED" if paused else "PLAYING"
-            line = f"{track.artist} - {track.title}  [{specs} | {state}{mute_tag}]"
+            if not self.screen_stack or not self.screen_stack[0].has_class("compact-player"):
+                state = f"{track.format_audio_specs()} | {state}"
+            line = f"{track.artist} - {track.title}  [{state}{mute_tag}]"
         try:
-            self._q("#now-playing-line", Static).update(line)
+            self._q("#now-playing-line", Static).update(Text(line, no_wrap=True, overflow="ellipsis"))
         except NoMatches:
             pass
 
