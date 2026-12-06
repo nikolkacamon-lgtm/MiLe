@@ -4,7 +4,8 @@
 <p align="center">Rotating album art, word-synced lyrics, and music search in the same terminal.</p>
 
 <p align="center">
-  <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="https://github.com/nikolkacamon-lgtm/MiLe/releases/latest"><strong>Download</strong></a> ·
+  <a href="#quick-start">Quick start</a> ·
   <a href="assets/demo.webp">Watch the demo</a> ·
   <a href="docs/player-guide.md">Player guide</a>
 </p>
@@ -21,7 +22,7 @@
 
 ## Quick start
 
-Clone the repository or download and unpack its ZIP, then follow the steps for your platform.
+Download and unpack the source ZIP from the [latest release](https://github.com/nikolkacamon-lgtm/MiLe/releases/latest), or clone the repository. Then follow the steps for your platform.
 
 ### macOS
 

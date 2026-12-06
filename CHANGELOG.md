@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 - Compact playback layout and Windows setup verification
+
+- Give lyrics more room in narrow terminals, with smaller cover art, a full-width seek bar and a short keyboard footer. Wide terminals keep the side-by-side layout.
+- Run the Windows setup script and launcher in CI. The setup script reports failed installation, diagnostics or tests with a failing exit code.
+- Show the actual HTTP status when a stream probe is rejected. An inconclusive network probe still lets libmpv try the stream.
+- Show a clear message if `yt-dlp` cannot start or MP3 export times out.
+- Add a playback demo, setup instructions and a player guide to the repository landing page.
+
 ## 1.1.1 - License
 
 ### Documentation
