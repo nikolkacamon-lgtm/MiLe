@@ -83,7 +83,9 @@ jobs:
           MILE_AO: "null"
           PYTHONUTF8: "1"
         run: |
+          yt-dlp --version
           @'
+          import re
           import sys
           import tempfile
           import time
@@ -94,13 +96,16 @@ jobs:
           page = "https://music.youtube.com/watch?v=qapK8Gx6ZTo"
           failed = False
 
+          def detail(error):
+              return re.sub(r'https?://\S+', '[URL]', str(error))
+
           try:
               results = search_online_tracks("Kevin MacLeod Carefree", limit=5)
               assert any(track.artist == "Kevin MacLeod" and track.title == "Carefree" for track in results)
               print("ONLINE SEARCH: passed", flush=True)
           except Exception as exc:
               failed = True
-              print(f"ONLINE SEARCH: failed ({type(exc).__name__})", flush=True)
+              print(f"ONLINE SEARCH: failed ({type(exc).__name__}): {detail(exc)}", flush=True)
 
           try:
               stream = resolve_online_stream(page)
@@ -116,7 +121,7 @@ jobs:
               print("ONLINE PLAYBACK: passed", flush=True)
           except Exception as exc:
               failed = True
-              print(f"ONLINE PLAYBACK: failed ({type(exc).__name__})", flush=True)
+              print(f"ONLINE PLAYBACK: failed ({type(exc).__name__}): {detail(exc)}", flush=True)
 
           try:
               from mutagen.mp3 import MP3
@@ -126,7 +131,7 @@ jobs:
               print("MP3 EXPORT: passed", flush=True)
           except Exception as exc:
               failed = True
-              print(f"MP3 EXPORT: failed ({type(exc).__name__})", flush=True)
+              print(f"MP3 EXPORT: failed ({type(exc).__name__}): {detail(exc)}", flush=True)
 
           sys.exit(failed)
           '@ | .venv\Scripts\python.exe -u -
