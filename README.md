@@ -1,28 +1,22 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="MiLe - terminal music player" width="100%">
+  <img src="assets/banner.svg" alt="MiLe — terminal music player" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/nikolkacamon-lgtm/MiLe/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/nikolkacamon-lgtm/MiLe/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white">
-  <img alt="Windows | macOS" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey">
-  <img alt="Built with Textual" src="https://img.shields.io/badge/built%20with-Textual-5b21b6">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
+  A terminal music player with a rotating 3D album cover and word-by-word synced lyrics.
 </p>
 
 <p align="center">
-  <a href="#quick-start"><b>Quick start</b></a> &nbsp;·&nbsp;
-  <a href="#features">Features</a> &nbsp;·&nbsp;
-  <a href="#keybindings">Keybindings</a> &nbsp;·&nbsp;
-  <a href="#troubleshooting">Troubleshooting</a> &nbsp;·&nbsp;
-  <a href="CHANGELOG.md">Changelog</a>
+  <img src="assets/layoutt.png" alt="MiLe’s terminal interface with an album-cover disc and synchronized lyrics" width="750">
 </p>
 
 <p align="center">
-  <img src="assets/layoutt.png" alt="MiLe screenshot" width="750">
+  <a href="#quick-start"><strong>Quick start</strong></a> · macOS and Windows · Python 3.11+
 </p>
 
-**MiLe** is a terminal music player with a pure-black ASCII interface, a rotating 3D cover disc, word-by-word synced lyrics and music-only online search. It runs on **Windows** (Windows Terminal) and **macOS**.
+<p align="center">
+  <a href="https://github.com/nikolkacamon-lgtm/MiLe/actions/workflows/ci.yml"><img alt="GitHub Actions CI status" src="https://github.com/nikolkacamon-lgtm/MiLe/actions/workflows/ci.yml/badge.svg"></a>
+</p>
 
 ## Quick start
 
@@ -54,55 +48,11 @@ Press **Tab** to open the track drawer, or **o** to go straight to online search
 
 ## Features
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <b>🖤 Borderless black UI</b><br>
-      No dividers, no frames. The <code>[ = TRACKS ]</code> button (or <kbd>Tab</kbd>, <kbd>o</kbd>, <kbd>/</kbd>) opens a drawer with <b>Online</b>, <b>Local</b> and <b>Playlists</b>.
-    </td>
-    <td width="50%" valign="top">
-      <b>💿 3D cover disc</b><br>
-      The album art is mapped onto a disc that rotates on three axes. It spins while the music plays and freezes in place on pause.
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <b>🎤 Synced lyrics, word by word</b><br>
-      The current line is centered and the exact word being sung lights up. Sources, in order: <code>.lrc</code> next to the track, embedded tags, <code>.txt</code>, then online (LRCLIB, NetEase, lyrics.ovh, YouTube subtitles). Cyrillic and other scripts work.
-    </td>
-    <td valign="top">
-      <b>🔎 Music-only online search</b><br>
-      Finds studio tracks on YouTube Music, with YouTube and SoundCloud as fallbacks. MiLe filters out clips, livestreams, podcasts, channels and playlists. Tracks stream straight into memory.
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <b>📚 Playlists and local library</b><br>
-      Create, switch, reorder and edit playlists. MP3, FLAC, M4A/ALAC/AAC, WAV, OGG, Opus and AIFF with a fast tag cache. Save any online track as MP3 with <kbd>Shift</kbd>+<kbd>S</kbd>.
-    </td>
-    <td valign="top">
-      <b>🔊 Solid audio engine</b><br>
-      libmpv with gapless playback, automatic stream reconnect and a high-quality resampler. Last track, position, volume and modes are restored on the next launch.
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <b>🩺 Built-in self-check</b><br>
-      <code>--doctor</code> tells you exactly what is missing and how to fix it.
-    </td>
-    <td valign="top">
-      <b>🪟 🍎 Windows and macOS</b><br>
-      One-step setup scripts for both systems, tested in CI on Ubuntu, macOS and Windows.
-    </td>
-  </tr>
-</table>
-
-| | Windows 10 / 11 | macOS |
-|---|---|---|
-| Terminal | Windows Terminal | Terminal, iTerm2, kitty, WezTerm, Ghostty |
-| Cover art modes | `ascii`, `halfblock`, `chafa` | all, including `kitty` and `iterm2` |
-| Setup script | `scripts\windows\setup_windows.bat` | `scripts/macos/setup_mac.command` |
-| Launcher | `scripts\windows\MiLe.bat` | `scripts/macos/MiLe.command` |
+- **3D album art.** The cover disc spins during playback and holds its position when paused.
+- **Word-by-word lyrics.** Highlights the current word using local lyric files, embedded tags, LRCLIB, NetEase, lyrics.ovh or YouTube subtitles. Cyrillic and other scripts are supported.
+- **Music search and MP3 export.** Find studio tracks online, stream them directly, or save a copy with **Shift+S**.
+- **Local library and playlists.** Organize MP3, FLAC, M4A, ALAC, AAC, WAV, OGG, Opus and AIFF files.
+- **Gapless audio.** libmpv reconnects interrupted streams, and MiLe restores your last track, position and playback settings when you reopen it.
 
 ## Usage
 
@@ -267,6 +217,8 @@ zsh scripts/macos/MiLe.command
 ```
 
 ## Development
+
+See the [changelog](CHANGELOG.md) for release history.
 
 ```bash
 python -m venv .venv
