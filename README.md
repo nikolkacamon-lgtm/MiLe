@@ -24,6 +24,34 @@
 
 **MiLe** is a terminal music player with a pure-black ASCII interface, a rotating 3D cover disc, word-by-word synced lyrics and music-only online search. It runs on **Windows** (Windows Terminal) and **macOS**.
 
+## Quick start
+
+Clone the repository or download and unpack its ZIP, then follow the steps for your platform.
+
+### macOS
+
+Install [Homebrew](https://brew.sh/), then run `scripts/macos/setup_mac.command` and open `scripts/macos/MiLe.command`. For a manual setup, run the following from the project folder:
+
+```zsh
+brew install python@3.12 mpv chafa yt-dlp ffmpeg
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m mile
+```
+
+If macOS blocks a launcher, see [macOS launcher troubleshooting](#macos-cannot-open-milecommand).
+
+### Windows
+
+1. Open the project in Windows Terminal on Windows 10 or 11.
+2. Install the [64-bit libmpv DLL](#failed-to-load-libmpv).
+3. Run `scripts\windows\setup_windows.bat`. It sets up Python and the project environment and installs `yt-dlp` and `ffmpeg` through Winget as needed.
+4. Open `scripts\windows\MiLe.bat` or run `.venv\Scripts\python.exe -m mile` from the project folder.
+
+If the setup script just installed Python, reopen the terminal and run the script again.
+
+Press **Tab** to open the track drawer, or **o** to go straight to online search. Press **Enter** on a track to play it.
+
 ## Features
 
 <table>
@@ -44,7 +72,7 @@
     </td>
     <td valign="top">
       <b>🔎 Music-only online search</b><br>
-      Finds studio tracks on YouTube Music (SoundCloud as a supplement) and filters out clips, livestreams, podcasts, channels and playlists. Tracks stream straight into memory.
+      Finds studio tracks on YouTube Music, with YouTube and SoundCloud as fallbacks. MiLe filters out clips, livestreams, podcasts, channels and playlists. Tracks stream straight into memory.
     </td>
   </tr>
   <tr>
@@ -76,47 +104,6 @@
 | Setup script | `scripts\windows\setup_windows.bat` | `scripts/macos/setup_mac.command` |
 | Launcher | `scripts\windows\MiLe.bat` | `scripts/macos/MiLe.command` |
 
-## Quick start
-
-### Windows
-
-Requires Windows 10 or 11 and **[Windows Terminal](https://aka.ms/terminal)** (preinstalled on Windows 11).
-
-1. **Get the project** (clone the repository or unpack the ZIP), for example into `C:\MiLe`.
-2. **Download libmpv**, the audio library: from the [mpv-player-windows libmpv page](https://sourceforge.net/projects/mpv-player-windows/files/libmpv/) take `mpv-dev-x86_64-*.7z`, extract `libmpv-2.dll` (or `mpv-2.dll`) and put it **into the project folder** (next to `README.md`) or into a `mpv` subfolder.
-3. **Run `scripts\windows\setup_windows.bat`.** It installs Python 3.12 (if missing), `yt-dlp` and `ffmpeg` through `winget`, creates a virtual environment, installs the dependencies and runs the self-check.
-4. **Double-click `scripts\windows\MiLe.bat`** to play. Tip: right-click it and choose **Send to > Desktop (create shortcut)** for a Desktop icon.
-
-> [!IMPORTANT]
-> Without `libmpv-2.dll` MiLe starts but plays no sound (step 2).
-
-> [!NOTE]
-> If Python was installed by the script for the first time, close the window and run `setup_windows.bat` once more.
-
-Manual launch from PowerShell, in the project folder:
-
-```powershell
-.venv\Scripts\python.exe -m mile
-```
-
-### macOS
-
-Requires [Homebrew](https://brew.sh).
-
-```zsh
-brew install python@3.12 mpv chafa yt-dlp
-python3.12 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python -m mile
-```
-
-Or simply double-click `scripts/macos/setup_mac.command`, then `scripts/macos/MiLe.command`. If macOS refuses to open them, see [the fix below](#macos-cannot-open-milecommand).
-
-> [!TIP]
-> macOS has no global `python` command. Run `.venv/bin/python -m mile`, or activate the environment once per Terminal window with `source .venv/bin/activate` and then use `python -m mile`.
-
-Keep the `.command` files where they are (they find the player relative to their own location). For a Desktop shortcut, right-click the file in Finder, choose **Make Alias** and move the alias to the Desktop.
-
 ## Usage
 
 ```text
@@ -134,6 +121,12 @@ Optional environment variable: `MILE_AO` forces the mpv audio output (for exampl
 
 > [!TIP]
 > Run `python -m mile --doctor` any time something does not work. It checks Python, packages, libmpv, yt-dlp, ffmpeg, chafa and your music folder, and prints a fix for each problem.
+
+## Online playback
+
+MiLe searches YouTube Music first. If it finds no tracks, it tries YouTube search through `yt-dlp`, then SoundCloud. Selecting a result uses `yt-dlp` to resolve the audio stream and libmpv to play it. Press **Shift+S** to export an online track as MP3 using `yt-dlp` and FFmpeg.
+
+MiLe has no account sign-in. Your local `yt-dlp` configuration can affect the requests it makes.
 
 ## Keybindings
 
@@ -194,14 +187,15 @@ It holds `config.json` (settings and last track), `library_cache.json` (tag cach
 
 ## Troubleshooting
 
-First run `python -m mile --doctor`. Common cases:
+Run `--doctor` from the project folder using MiLe’s virtual environment.
 
-<details>
-<summary><b><code>Failed to load python-mpv / libmpv</code></b></summary>
+- macOS uses `.venv/bin/python -m mile --doctor`.
+- Windows uses `.venv\Scripts\python.exe -m mile --doctor`.
 
-**Windows:** `libmpv-2.dll` is missing from the project folder / `mpv\`, or its bitness differs from Python's (use 64-bit for both).
-**macOS:** run `brew install mpv`.
-</details>
+### Failed to load libmpv
+
+- **Windows:** Open the [mpv releases page](https://github.com/mpv-player/mpv/releases) and download the stable `libmpv` archive for `x86_64-w64-mingw32`. Extract `libmpv-2.dll` or `mpv-2.dll` into the project folder next to `README.md`, or into its `mpv` subfolder. Use 64-bit Python with the 64-bit DLL.
+- **macOS:** Run `brew install mpv` and rerun `--doctor`.
 
 <details>
 <summary><b>macOS: "Cannot run MiLe.command because you do not have appropriate access privileges"</b></summary>
@@ -221,17 +215,17 @@ Right-click the file, choose **Open**, then **Open** again. Or remove the quaran
 macOS has no global `python`. Use `.venv/bin/python -m mile`, or run `source .venv/bin/activate` first.
 </details>
 
-<details>
-<summary><b>Online search is empty or says <code>yt-dlp not found</code></b></summary>
+### Online search returns no tracks
 
-Windows: `winget install yt-dlp.yt-dlp`. macOS: `brew install yt-dlp`. Then open a new terminal.
-</details>
+Try the artist and track title together. If MiLe reports `yt-dlp not found`, install it with `brew install yt-dlp` on macOS or `winget install -e --id yt-dlp.yt-dlp` on Windows, then open a new terminal.
 
-<details>
-<summary><b>MP3 export fails</b></summary>
+### A search result won’t play
 
-Install ffmpeg. Windows: `winget install Gyan.FFmpeg`. macOS: `brew install ffmpeg`. Then open a new terminal.
-</details>
+If the media server rejects the stream, MiLe reports its HTTP status where available. Try selecting the track again to resolve a fresh stream URL. If the error persists, try a different result and check that `yt-dlp` is up to date.
+
+### MP3 export fails
+
+Run `--doctor` to check that `yt-dlp` and FFmpeg are available. Install FFmpeg with `brew install ffmpeg` on macOS or `winget install -e --id Gyan.FFmpeg` on Windows. MiLe reports when `yt-dlp` cannot start or takes longer than 180 seconds to finish the export.
 
 <details>
 <summary><b>Garbled characters or broken layout on Windows</b></summary>
@@ -281,7 +275,7 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-Tests run on Linux, macOS and Windows in GitHub Actions (see `.github/workflows/ci.yml`). Tests that need a real libmpv are skipped automatically when it is not installed.
+[GitHub Actions](.github/workflows/ci.yml) runs the tests on Linux, macOS and Windows with Python 3.11 and 3.12. Windows CI installs libmpv and requires the integration test to play a WAV through the audio engine to the end. On local runs, tests that require libmpv can skip when it is unavailable.
 
 ```text
 mile/                the player (Python package, run with `python -m mile`)
